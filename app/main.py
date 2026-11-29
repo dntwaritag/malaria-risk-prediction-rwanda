@@ -30,10 +30,14 @@ MAX_RECORDS = int(os.environ.get("MAX_RECORDS", "5000"))
 MAX_UPLOAD_BYTES = int(os.environ.get("MAX_UPLOAD_BYTES", str(5 * 1024 * 1024)))
 
 
+RESEARCH_FILE = Path(os.environ.get("RESEARCH_FILE", BASE / "research.json"))
+
+
 class State:
     model = None
     card: dict = {}
     clusters: dict = {}
+    research: dict = {}
 
 
 state = State()
@@ -46,6 +50,8 @@ def load_artifacts(model_dir: Path = MODEL_DIR, scores_file: Path = SCORES_FILE)
         state.card = json.loads(card_path.read_text())
     if Path(scores_file).exists():
         state.clusters = json.loads(Path(scores_file).read_text())
+    if RESEARCH_FILE.exists():
+        state.research = json.loads(RESEARCH_FILE.read_text())
 
 
 @asynccontextmanager
@@ -65,7 +71,7 @@ class SecurityHeaders(BaseHTTPMiddleware):
         return resp
 
 
-app = FastAPI(title="Rwanda malaria risk ranking", version="1.0.0", lifespan=lifespan,
+app = FastAPI(title="Rwanda malaria risk ranking", version="1.1.0", lifespan=lifespan,
               description="Decision-support ranking of malaria risk from the DHS Rwanda MIS 2023. Scores are relative, not probabilities.")
 app.add_middleware(SecurityHeaders)
 app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
@@ -128,6 +134,14 @@ def clusters(tier: str | None = None):
     if tier:
         rows = [r for r in rows if r["tier"].lower() == tier.lower()]
     return {"note": state.clusters.get("note"), "generated": state.clusters.get("generated"), "clusters": rows}
+
+
+@app.get("/api/research")
+def research():
+    """Aggregate evaluation results shown by the web app (no person-level data, no coordinates)."""
+    if not state.research:
+        raise HTTPException(503, "Research results not loaded (run python scripts/build_research_data.py)")
+    return state.research
 
 
 @app.get("/api/template.csv", response_class=PlainTextResponse)

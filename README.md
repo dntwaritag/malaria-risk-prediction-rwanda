@@ -191,13 +191,28 @@ DHS microdata cannot be redistributed. Code is provided for research and public-
 
 ## 14. Web app, API and AWS deployment
 
-`app/` is a FastAPI service with a one-page web UI and a JSON API (`/api/model`, `/api/clusters`, `/api/score`, `/api/score/csv`, `/health`, `/docs`).
+`app/` is a FastAPI service with the **MalariaLens AI** web app and a JSON API (`/api/model`, `/api/clusters`, `/api/research`, `/api/score`, `/api/score/csv`, `/api/template.csv`, `/health`, `/docs`).
 It ships only the trained logistic model, its model card and out-of-fold cluster scores: no DHS person-level data, no coordinates.
 
 ```bash
 python -m src.train_final                 # creates models/ and app/cluster_scores.json (git-ignored)
 python -m pytest -q                       # tests use synthetic data only
 uvicorn app.main:app --port 8080          # run locally, then open http://localhost:8080
+```
+
+### Frontend (`frontend/`)
+
+React + TypeScript + Vite, charts with Apache ECharts (canvas), no CDN and no inline scripts or styles, so the strict Content Security Policy is unchanged.
+Pages: landing, Overview, Risk Intelligence (cluster explorer), Risk Assessment (CSV upload), Model Performance, Data Insights, Methodology, Research Library, API docs; light and dark themes, reduced-motion switch, Ctrl+K page search.
+Every number comes from `app/research.json`, which `scripts/build_research_data.py` assembles from `reports/*.json` and the model card (it computes nothing new).
+The compiled app is committed in `app/static/`, so the container needs no Node.
+
+```bash
+python scripts/build_research_data.py     # refresh app/research.json after re-running evaluations
+cd frontend && npm install
+npm run dev                               # hot reload on :5173, proxies /api to a running uvicorn on :8080
+npm run build                             # type-check + compile into ../app/static (commit the result)
+node e2e/screenshots.mjs out_dir          # optional browser checks (needs puppeteer-core and a Chromium)
 ```
 
 AWS deployment (Lambda container image + API Gateway via CloudFormation, with teardown, cost and security notes): see `deploy/README.md`.

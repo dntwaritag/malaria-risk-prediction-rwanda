@@ -49,3 +49,22 @@ def test_template(client):
 
 def test_docs_not_blocked_by_csp(client):
     r = client.get("/docs"); assert r.status_code == 200 and "content-security-policy" not in r.headers
+
+
+def test_research_endpoint(client):
+    from app import main
+    main.state.research = {}
+    assert client.get("/api/research").status_code == 503  # honest empty state, never invented numbers
+    main.state.research = {"survey": {"n": 1}}
+    r = client.get("/api/research"); assert r.status_code == 200 and r.json()["survey"]["n"] == 1
+    main.state.research = {}
+
+
+def test_built_frontend_assets_are_served(client):
+    import re
+    html = client.get("/").text
+    assets = re.findall(r'(?:src|href)="(/static/[^"]+)"', html)
+    assert any(a.endswith(".js") for a in assets), "index.html must reference the compiled bundle (run npm run build in frontend/)"
+    for a in assets:
+        assert client.get(a).status_code == 200, a
+    assert "unsafe-inline" not in client.get("/").headers["content-security-policy"]

@@ -52,3 +52,8 @@ app/cluster_scores.json
 
 # Deployment bundle (built for CloudShell upload)
 malaria-deploy.zip
+
+# Frontend tooling and local QA output
+frontend/node_modules/
+frontend/dist/
+qa_screenshots/
