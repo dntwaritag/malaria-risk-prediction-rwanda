@@ -36,7 +36,7 @@ export interface Research {
 }
 export interface ScoreResp {
   n: number; scores_are_relative: boolean;
-  results: { index: number; cluster: string; risk_score: number }[];
+  results: { index: number; cluster: string; risk_score: number; percentile?: number | null }[];
   clusters: { cluster: string; mean_risk: number; n: number; rank: number }[];
   ignored_fields: string[]; missing_features: string[]; missing_share?: number; quality_warning?: string | null;
 }

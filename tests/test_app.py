@@ -73,3 +73,14 @@ def test_built_frontend_assets_are_served(client):
 def test_missing_values_trigger_quality_warning(client):
     j = client.post("/api/score", json={"records": [{"hv105": 30}]}).json()
     assert j["missing_share"] > 0.5 and j["quality_warning"]
+
+
+def test_percentile_from_reference(client, artefacts, monkeypatch):
+    import numpy as np
+    from app.main import state
+    _, df = artefacts
+    monkeypatch.setattr(state, "reference", list(np.linspace(0, 1, 101)))
+    res = client.post("/api/score", json={"records": records(df, 5)}).json()["results"]
+    assert all(0 <= r["percentile"] <= 100 for r in res)
+    monkeypatch.setattr(state, "reference", [])
+    assert client.post("/api/score", json={"records": records(df, 5)}).json()["results"][0]["percentile"] is None

@@ -38,6 +38,7 @@ class State:
     card: dict = {}
     clusters: dict = {}
     research: dict = {}
+    reference: list = []
 
 
 state = State()
@@ -50,6 +51,9 @@ def load_artifacts(model_dir: Path = MODEL_DIR, scores_file: Path = SCORES_FILE)
         state.card = json.loads(card_path.read_text())
     if Path(scores_file).exists():
         state.clusters = json.loads(Path(scores_file).read_text())
+    ref = BASE / "score_reference.json"
+    if ref.exists():
+        state.reference = json.loads(ref.read_text()).get("quantiles", [])
     if RESEARCH_FILE.exists():
         state.research = json.loads(RESEARCH_FILE.read_text())
 
@@ -86,6 +90,12 @@ def require_model():
         raise HTTPException(503, "Model artefacts are not loaded")
 
 
+def percentile(score: float) -> int | None:
+    """Share (0 to 100) of surveyed people whose relative score is at or below this one."""
+    q = state.reference
+    return int(np.searchsorted(q, score, side="right") - 1) if len(q) == 101 else None
+
+
 def score_frame(df: pd.DataFrame) -> dict:
     require_model()
     if len(df) == 0 or len(df) > MAX_RECORDS:
@@ -115,7 +125,7 @@ def score_frame(df: pd.DataFrame) -> dict:
     byc = out.groupby("cluster").risk_score.agg(["mean", "size"]).sort_values("mean", ascending=False)
     clusters = [{"cluster": c, "mean_risk": round(float(r["mean"]), 4), "n": int(r["size"]), "rank": i + 1} for i, (c, r) in enumerate(byc.iterrows())]
     return {"n": int(len(out)), "scores_are_relative": True,
-            "results": [{"index": i, "cluster": c, "risk_score": round(float(s), 4)} for i, (c, s) in enumerate(zip(out.cluster, out.risk_score))],
+            "results": [{"index": i, "cluster": c, "risk_score": round(float(s), 4), "percentile": percentile(float(s))} for i, (c, s) in enumerate(zip(out.cluster, out.risk_score))],
             "clusters": clusters, "ignored_fields": ignored, "missing_features": missing,
             "missing_share": round(miss_share, 4), "quality_warning": warning}
 

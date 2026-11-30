@@ -15,7 +15,7 @@ const ApiDocs = lazy(() => import("./pages/ApiDocs"));
 export const ROUTES = [
   { id: "overview", label: "Overview", icon: "◧", view: Overview, hint: "KPIs and how to read the results" },
   { id: "clusters", label: "Risk Intelligence", icon: "◉", view: Clusters, hint: "Cluster ranking explorer, tiers, search, export" },
-  { id: "assess", label: "Risk Assessment", icon: "⇪", view: Assess, hint: "Upload a CSV and rank clusters" },
+  { id: "assess", label: "Risk Assessment", icon: "⇪", view: Assess, hint: "Enter a few people or upload a CSV" },
   { id: "performance", label: "Model Performance", icon: "∿", view: Performance, hint: "Repeated CV, baselines, uncertainty, coefficients" },
   { id: "insights", label: "Data Insights", icon: "▦", view: Insights, hint: "Figures, PCA, mutual information, missingness" },
   { id: "method", label: "Methodology", icon: "⌘", view: Method, hint: "The 12-step pipeline and leakage prevention" },
