@@ -68,3 +68,8 @@ def test_built_frontend_assets_are_served(client):
     for a in assets:
         assert client.get(a).status_code == 200, a
     assert "unsafe-inline" not in client.get("/").headers["content-security-policy"]
+
+
+def test_missing_values_trigger_quality_warning(client):
+    j = client.post("/api/score", json={"records": [{"hv105": 30}]}).json()
+    assert j["missing_share"] > 0.5 and j["quality_warning"]

@@ -105,13 +105,19 @@ def score_frame(df: pd.DataFrame) -> dict:
     for c in src_cols:
         if f"cm_{c}" not in X:
             X[f"cm_{c}"] = np.nan
+    miss_share = float(X[feats].isna().mean().mean())
+    warning = None
+    if miss_share > 0.10:
+        warning = (f"{miss_share:.0%} of the required input values are missing. In stress tests, random missingness of 10% "
+                   "cut PR-AUC from 0.080 to about 0.024, so treat this ranking as unreliable.")
     p = state.model.predict_proba(X[use])[:, 1]
     out = df[["cluster"]].copy(); out["risk_score"] = p
     byc = out.groupby("cluster").risk_score.agg(["mean", "size"]).sort_values("mean", ascending=False)
     clusters = [{"cluster": c, "mean_risk": round(float(r["mean"]), 4), "n": int(r["size"]), "rank": i + 1} for i, (c, r) in enumerate(byc.iterrows())]
     return {"n": int(len(out)), "scores_are_relative": True,
             "results": [{"index": i, "cluster": c, "risk_score": round(float(s), 4)} for i, (c, s) in enumerate(zip(out.cluster, out.risk_score))],
-            "clusters": clusters, "ignored_fields": ignored, "missing_features": missing}
+            "clusters": clusters, "ignored_fields": ignored, "missing_features": missing,
+            "missing_share": round(miss_share, 4), "quality_warning": warning}
 
 
 @app.get("/health")

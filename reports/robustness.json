@@ -1,0 +1,505 @@
+{
+  "n": 18672,
+  "positives": 179,
+  "baseline_pr_auc": 0.009586546700942588,
+  "scores": "mean of 5 out-of-fold score vectors (seeds 100-104); each person is always scored by a model that did not see their cluster",
+  "per_repeat": {
+    "pr_auc": {
+      "mean": 0.07985981261368978,
+      "sd": 0.03165221349126299
+    },
+    "roc_auc": {
+      "mean": 0.748234557723336,
+      "sd": 0.013401672448214219
+    },
+    "lift_top20": {
+      "mean": 2.865307403336024,
+      "sd": 0.12735701890206352
+    },
+    "recall_top20": {
+      "mean": 0.5731843575418993,
+      "sd": 0.02547878044914272
+    },
+    "p_at_200": {
+      "mean": 0.133,
+      "sd": 0.024899799195977464
+    }
+  },
+  "cluster_bootstrap_ci95": {
+    "pr_auc": {
+      "point": 0.07669000884774294,
+      "lo": 0.010013524282588827,
+      "hi": 0.2092391987963006
+    },
+    "roc_auc": {
+      "point": 0.7601185047520623,
+      "lo": 0.6445122846328665,
+      "hi": 0.8337513569132774
+    },
+    "lift_top20": {
+      "point": 2.820775840793341,
+      "lo": 1.6796666666666669,
+      "hi": 3.5271717589508556
+    },
+    "recall_top20": {
+      "point": 0.5642458100558659,
+      "lo": 0.33593333333333336,
+      "hi": 0.705549262855088
+    },
+    "p_at_200": {
+      "point": 0.125,
+      "lo": 0.01,
+      "hi": 0.28512499999999985
+    },
+    "n_resamples": 400
+  },
+  "calibration": {
+    "method": "Platt scaling on logit(score), cross-fitted over clusters",
+    "brier_calibrated": 0.009419146409366445,
+    "brier_constant_prevalence": 0.009494644823293236,
+    "brier_skill": 0.007951683852519653,
+    "brier_raw_scores": 0.14613848408216656,
+    "ece": 0.0008442199141614197,
+    "bins": [
+      {
+        "n": 1868,
+        "mean_pred": 0.0008177771616656434,
+        "obs_rate": 0.0016059957173447537,
+        "ci_lo": 0.0005463205718657044,
+        "ci_hi": 0.004711389268539593
+      },
+      {
+        "n": 1867,
+        "mean_pred": 0.001802824497806831,
+        "obs_rate": 0.0021424745581146223,
+        "ci_lo": 0.0008334587203433674,
+        "ci_hi": 0.005496099057289972
+      },
+      {
+        "n": 1867,
+        "mean_pred": 0.00277915495983435,
+        "obs_rate": 0.0048205677557579,
+        "ci_lo": 0.002538166093005142,
+        "ci_hi": 0.00913657964709386
+      },
+      {
+        "n": 1867,
+        "mean_pred": 0.0038035286771585645,
+        "obs_rate": 0.003749330476700589,
+        "ci_lo": 0.0018173340869038425,
+        "ci_hi": 0.007719336468208894
+      },
+      {
+        "n": 1867,
+        "mean_pred": 0.004906791361228486,
+        "obs_rate": 0.004284949116229245,
+        "ci_lo": 0.0021728102115908996,
+        "ci_hi": 0.008432897936014969
+      },
+      {
+        "n": 1867,
+        "mean_pred": 0.006234377178059,
+        "obs_rate": 0.005356186395286556,
+        "ci_lo": 0.002911952308127311,
+        "ci_hi": 0.009831831024464823
+      },
+      {
+        "n": 1867,
+        "mean_pred": 0.008079283069998382,
+        "obs_rate": 0.00856989823245849,
+        "ci_lo": 0.00528191483112349,
+        "ci_hi": 0.01387609405642744
+      },
+      {
+        "n": 1867,
+        "mean_pred": 0.010806216974527372,
+        "obs_rate": 0.0096411355115158,
+        "ci_lo": 0.006107098021973219,
+        "ci_hi": 0.015188986050563975
+      },
+      {
+        "n": 1867,
+        "mean_pred": 0.015801662709138294,
+        "obs_rate": 0.016604177825388325,
+        "ci_lo": 0.011721899860418012,
+        "ci_hi": 0.023471672914529906
+      },
+      {
+        "n": 1868,
+        "mean_pred": 0.04033951102662223,
+        "obs_rate": 0.03907922912205567,
+        "ci_lo": 0.031195500151187303,
+        "ci_hi": 0.04885486308467624
+      }
+    ],
+    "note": "Raw scores come from a class-weighted model and are NOT probabilities (raw Brier is far worse); calibrated values are for ranking-to-risk mapping on this survey only."
+  },
+  "operating_points": [
+    {
+      "top_share": 0.05,
+      "n_flagged": 934,
+      "precision": 0.06531049250535331,
+      "recall": 0.3407821229050279,
+      "lift": 6.812723553407581,
+      "ppv_ci": [
+        0.05117806051661047,
+        0.08300408708699336
+      ]
+    },
+    {
+      "top_share": 0.1,
+      "n_flagged": 1867,
+      "precision": 0.04124263524370648,
+      "recall": 0.4301675977653631,
+      "lift": 4.3021367892206,
+      "ppv_ci": [
+        0.033124707697380296,
+        0.05124459433225172
+      ]
+    },
+    {
+      "top_share": 0.2,
+      "n_flagged": 3734,
+      "precision": 0.027048741296197106,
+      "recall": 0.5642458100558659,
+      "lift": 2.8215312708524714,
+      "ppv_ci": [
+        0.02231142048456583,
+        0.032758221845917083
+      ]
+    },
+    {
+      "top_share": 0.3,
+      "n_flagged": 5602,
+      "precision": 0.021777936451267403,
+      "recall": 0.6815642458100558,
+      "lift": 2.2717186001009213,
+      "ppv_ci": [
+        0.01827075208629095,
+        0.025940557773052913
+      ]
+    },
+    {
+      "top_share": 0.5,
+      "n_flagged": 9336,
+      "precision": 0.015852613538988862,
+      "recall": 0.8268156424581006,
+      "lift": 1.6536312849162011,
+      "ppv_ci": [
+        0.013510750137578992,
+        0.018592749347894087
+      ]
+    }
+  ],
+  "p_at_k": {
+    "50": 0.26,
+    "100": 0.19,
+    "200": 0.125,
+    "500": 0.084,
+    "1000": 0.061
+  },
+  "cluster_ranking": {
+    "clusters": 170,
+    "top20pct_clusters": 34,
+    "share_of_positives_in_top20pct_clusters": 0.547486033519553
+  },
+  "subgroups": {
+    "province": [
+      {
+        "group": "East",
+        "n": 3935,
+        "positives": 25,
+        "prevalence": 0.0063532401524777635,
+        "recall_at_top20_threshold": 0.28,
+        "flagged_share": 0.12350698856416772,
+        "pr_auc": 0.019069167823554625,
+        "roc_auc": 0.7300358056265984,
+        "pr_auc_lift_vs_group_prevalence": 3.001487015427498
+      },
+      {
+        "group": "Kigali",
+        "n": 3036,
+        "positives": 63,
+        "prevalence": 0.020750988142292492,
+        "recall_at_top20_threshold": 0.7619047619047619,
+        "flagged_share": 0.28227931488801056,
+        "pr_auc": 0.24095817075015916,
+        "roc_auc": 0.8280823709683447,
+        "pr_auc_lift_vs_group_prevalence": 11.61188899043624
+      },
+      {
+        "group": "North",
+        "n": 3317,
+        "positives": 30,
+        "prevalence": 0.00904431715405487,
+        "recall_at_top20_threshold": 0.6666666666666666,
+        "flagged_share": 0.21525474826650587,
+        "pr_auc": 0.02870871393792968,
+        "roc_auc": 0.7624378866240746,
+        "pr_auc_lift_vs_group_prevalence": 3.174226804403758
+      },
+      {
+        "group": "South",
+        "n": 4388,
+        "positives": 47,
+        "prevalence": 0.010711030082041932,
+        "recall_at_top20_threshold": 0.5319148936170213,
+        "flagged_share": 0.31175934366453967,
+        "pr_auc": 0.03212059793557195,
+        "roc_auc": 0.6699211378886127,
+        "pr_auc_lift_vs_group_prevalence": 2.998833696623185
+      },
+      {
+        "group": "West",
+        "n": 3996,
+        "positives": 14,
+        "prevalence": 0.0035035035035035035,
+        "recall_at_top20_threshold": 0.07142857142857142,
+        "flagged_share": 0.07757757757757758,
+        "pr_auc": 0.011533254448473421,
+        "roc_auc": 0.6494941522565832,
+        "pr_auc_lift_vs_group_prevalence": 3.2919203411499853
+      }
+    ],
+    "residence": [
+      {
+        "group": "Rural",
+        "n": 12818,
+        "positives": 146,
+        "prevalence": 0.011390232485567172,
+        "recall_at_top20_threshold": 0.6301369863013698,
+        "flagged_share": 0.22967701669527227,
+        "pr_auc": 0.09404077475468152,
+        "roc_auc": 0.775373058495918,
+        "pr_auc_lift_vs_group_prevalence": 8.256264731544572
+      },
+      {
+        "group": "Urban",
+        "n": 5854,
+        "positives": 33,
+        "prevalence": 0.0056371711650153745,
+        "recall_at_top20_threshold": 0.2727272727272727,
+        "flagged_share": 0.13512128459173214,
+        "pr_auc": 0.011657801308694678,
+        "roc_auc": 0.6698318002217676,
+        "pr_auc_lift_vs_group_prevalence": 2.068023298821171
+      }
+    ],
+    "age": [
+      {
+        "group": "0-4",
+        "n": 2412,
+        "positives": 24,
+        "prevalence": 0.009950248756218905,
+        "recall_at_top20_threshold": 0.7083333333333334,
+        "flagged_share": 0.18864013266998342,
+        "pr_auc": 0.21916315617837695,
+        "roc_auc": 0.8495603015075377,
+        "pr_auc_lift_vs_group_prevalence": 22.025897195926884
+      },
+      {
+        "group": "15-29",
+        "n": 4821,
+        "positives": 52,
+        "prevalence": 0.01078614395353661,
+        "recall_at_top20_threshold": 0.36538461538461536,
+        "flagged_share": 0.183779298900643,
+        "pr_auc": 0.03561349596349582,
+        "roc_auc": 0.6838536542090747,
+        "pr_auc_lift_vs_group_prevalence": 3.3017820007694874
+      },
+      {
+        "group": "30-49",
+        "n": 4337,
+        "positives": 29,
+        "prevalence": 0.006686649757897164,
+        "recall_at_top20_threshold": 0.6206896551724138,
+        "flagged_share": 0.2005994927369149,
+        "pr_auc": 0.13215573081540688,
+        "roc_auc": 0.7783794384144974,
+        "pr_auc_lift_vs_group_prevalence": 19.7641173981524
+      },
+      {
+        "group": "5-14",
+        "n": 4760,
+        "positives": 58,
+        "prevalence": 0.012184873949579832,
+        "recall_at_top20_threshold": 0.6551724137931034,
+        "flagged_share": 0.21827731092436975,
+        "pr_auc": 0.08014244023128451,
+        "roc_auc": 0.793668138283049,
+        "pr_auc_lift_vs_group_prevalence": 6.577207163808867
+      },
+      {
+        "group": "50+",
+        "n": 2342,
+        "positives": 16,
+        "prevalence": 0.006831767719897523,
+        "recall_at_top20_threshold": 0.5625,
+        "flagged_share": 0.20708795900939367,
+        "pr_auc": 0.049488200747808436,
+        "roc_auc": 0.720335339638865,
+        "pr_auc_lift_vs_group_prevalence": 7.24383538446046
+      }
+    ],
+    "wealth_quintile": [
+      {
+        "group": "1 poorest",
+        "n": 3606,
+        "positives": 70,
+        "prevalence": 0.019412090959511925,
+        "recall_at_top20_threshold": 0.6857142857142857,
+        "flagged_share": 0.4154187465335552,
+        "pr_auc": 0.10721115065373606,
+        "roc_auc": 0.7077710892049127,
+        "pr_auc_lift_vs_group_prevalence": 5.522905846533889
+      },
+      {
+        "group": "2",
+        "n": 3700,
+        "positives": 37,
+        "prevalence": 0.01,
+        "recall_at_top20_threshold": 0.43243243243243246,
+        "flagged_share": 0.23243243243243245,
+        "pr_auc": 0.03171536232458122,
+        "roc_auc": 0.669392980203791,
+        "pr_auc_lift_vs_group_prevalence": 3.1715362324581218
+      },
+      {
+        "group": "3",
+        "n": 3642,
+        "positives": 27,
+        "prevalence": 0.007413509060955519,
+        "recall_at_top20_threshold": 0.7037037037037037,
+        "flagged_share": 0.18341570565623283,
+        "pr_auc": 0.08954791902459891,
+        "roc_auc": 0.7922083909635776,
+        "pr_auc_lift_vs_group_prevalence": 12.079019299540342
+      },
+      {
+        "group": "4",
+        "n": 3687,
+        "positives": 26,
+        "prevalence": 0.007051803634391104,
+        "recall_at_top20_threshold": 0.5384615384615384,
+        "flagged_share": 0.12123677786818551,
+        "pr_auc": 0.22768782198621998,
+        "roc_auc": 0.8341772949803542,
+        "pr_auc_lift_vs_group_prevalence": 32.2878846024305
+      },
+      {
+        "group": "5 richest",
+        "n": 4037,
+        "positives": 19,
+        "prevalence": 0.004706465196928412,
+        "recall_at_top20_threshold": 0.21052631578947367,
+        "flagged_share": 0.06489967797869706,
+        "pr_auc": 0.011778861841409478,
+        "roc_auc": 0.6554255848680937,
+        "pr_auc_lift_vs_group_prevalence": 2.502698171251056
+      }
+    ]
+  },
+  "stress_tests": {
+    "clean_reference_pr_auc_seeds_100_102": 0.0883138278806095,
+    "scenarios": {
+      "clean": {
+        "description": "No perturbation",
+        "pr_auc_mean": 0.07985981261368978,
+        "pr_auc_sd": 0.03165221349126299,
+        "roc_auc_mean": 0.748234557723336,
+        "change_vs_clean_pr_auc": -0.008454015266919718,
+        "seeds": [
+          100,
+          101,
+          102
+        ]
+      },
+      "miss10": {
+        "description": "10% of held-out feature values set to missing",
+        "pr_auc_mean": 0.023815500838367098,
+        "pr_auc_sd": 0.001005397069023221,
+        "roc_auc_mean": 0.6613432471957531,
+        "change_vs_clean_pr_auc": -0.0644983270422424,
+        "seeds": [
+          100,
+          101,
+          102
+        ]
+      },
+      "miss30": {
+        "description": "30% of held-out feature values set to missing",
+        "pr_auc_mean": 0.02045261595487202,
+        "pr_auc_sd": 0.0022681073978419192,
+        "roc_auc_mean": 0.6398884030909677,
+        "change_vs_clean_pr_auc": -0.06786121192573748,
+        "seeds": [
+          100,
+          101,
+          102
+        ]
+      },
+      "miss50": {
+        "description": "50% of held-out feature values set to missing",
+        "pr_auc_mean": 0.017227957777360112,
+        "pr_auc_sd": 0.0029960678576624942,
+        "roc_auc_mean": 0.6097797737349105,
+        "change_vs_clean_pr_auc": -0.07108587010324939,
+        "seeds": [
+          100,
+          101,
+          102
+        ]
+      },
+      "noise05": {
+        "description": "Gaussian noise (0.5 sd) on continuous features, held-out fold",
+        "pr_auc_mean": 0.026239191888354496,
+        "pr_auc_sd": 0.0008683021403857908,
+        "roc_auc_mean": 0.6658211104287183,
+        "change_vs_clean_pr_auc": -0.062074635992255,
+        "seeds": [
+          100,
+          101,
+          102
+        ]
+      },
+      "noise10": {
+        "description": "Gaussian noise (1.0 sd) on continuous features, held-out fold",
+        "pr_auc_mean": 0.02211271491024878,
+        "pr_auc_sd": 0.003005182090188757,
+        "roc_auc_mean": 0.6461480568267767,
+        "change_vs_clean_pr_auc": -0.06620111297036071,
+        "seeds": [
+          100,
+          101,
+          102
+        ]
+      },
+      "no_context": {
+        "description": "Cluster-mean context features removed at inference",
+        "pr_auc_mean": 0.02200090335131268,
+        "pr_auc_sd": 0.003396463577699369,
+        "roc_auc_mean": 0.6628109624447964,
+        "change_vs_clean_pr_auc": -0.06631292452929682,
+        "seeds": [
+          100,
+          101,
+          102
+        ]
+      },
+      "no_nets": {
+        "description": "Net ownership and use features removed at inference",
+        "pr_auc_mean": 0.026057144754718747,
+        "pr_auc_sd": 0.004391184086626334,
+        "roc_auc_mean": 0.6691819371787059,
+        "change_vs_clean_pr_auc": -0.06225668312589075,
+        "seeds": [
+          100,
+          101,
+          102
+        ]
+      }
+    },
+    "note": "Perturbations hit only the held-out fold; the model is trained on clean data. 'no_context' and 'no_nets' are inference-time ablations, not retrained models."
+  }
+}

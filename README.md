@@ -102,6 +102,125 @@ Baseline PR-AUC 0.0096. EPV = training positives (about 143 per fold) / model co
 
 With 41 positives the bootstrap intervals overlap and the ordering differs from 3a, so models are not ranked on this split.
 
+### 3c. Honest headline: how much the number depends on the random cluster partition (`src/multi_seed.py`)
+
+PR-AUC 0.080 is the result on seeds 100-104, which turned out to be the most favourable of three independent seed sets. The same model
+scores 0.080 (seeds 100-104), 0.055 (200-204) and 0.048 (300-304).
+**Pooled over all 15 repeats: PR-AUC 0.061 ± 0.023, about 6.3x the 0.0096 baseline.**
+This is the number to quote. Configuration C was also chosen from A-H on the same cross-validation, which adds some selection optimism, and on the
+70/30 hold-out (41 positives) the logistic model reaches only PR-AUC 0.020 versus 0.0074 for the baseline (Random Forest 0.033), so the hold-out
+does not confirm the CV ordering of models (it is too small to rank them).
+
+### 3d. Confidence intervals, operating points and P@k (`src/robustness.py`, `reports/robustness.json`)
+
+Scores are the mean of five out-of-fold score vectors. Intervals come from a cluster bootstrap (400 resamples of whole clusters).
+
+| Metric | Estimate | 95% CI |
+|---|---|---|
+| PR-AUC | 0.077 | 0.010 to 0.209 |
+| ROC-AUC | 0.760 | 0.645 to 0.834 |
+| Lift, top 20% | 2.82 | 1.68 to 3.53 |
+| Recall, top 20% | 0.56 | 0.34 to 0.71 |
+
+| Operating point (rank-based, not a probability cut-off) | Precision | Recall | Lift |
+|---|---|---|---|
+| top 5% (934 people) | 6.5% | 34% | 6.8x |
+| top 10% (1,867 people) | 4.1% | 43% | 4.3x |
+| top 20% (3,734 people) | 2.7% | 56% | 2.8x |
+| top 30% (5,602 people) | 2.2% | 68% | 2.3x |
+| top 50% (9,336 people) | 1.6% | 83% | 1.7x |
+
+P@k: P@50 = 0.26, P@100 = 0.19, P@200 = 0.125, P@500 = 0.084
+(baseline prevalence 0.0096). At cluster level the top 20% of clusters (34 of 170) hold
+55% of positives. Figure: `figures/fig6_2_cumulative_gain.png`. The intervals are wide because there are only 179 positives in 58 clusters.
+
+**Decision rule and cost of errors.** The product ranks; it never applies a probability threshold. Tiers are rank-based (Highest = top 20% of clusters, High to 50%,
+Medium to 80%). A missed positive cluster (false negative) means prevention is not delivered where it was needed; a false alarm costs a visit
+or net distribution to a lower-risk cluster. Because planners have a fixed budget, the relevant question is how many positives fall inside the top-k budget (table above), not a cut-off.
+
+### 3e. Calibration (`figures/fig6_1_reliability_diagram.png`)
+
+Platt scaling on the logit of the score, cross-fitted over clusters (the calibrator never sees the cluster it is applied to).
+Brier 0.00942 versus 0.00949 for a constant-prevalence predictor (Brier skill 0.008); ECE 0.0008.
+Raw scores come from a class-weighted model and are **not** probabilities (raw Brier 0.146). Calibrated values are close to the base rate
+for almost everyone, so the model separates groups (ranking) far better than it predicts individual risk, which is why the app shows relative scores only.
+
+### 3f. Error analysis by subgroup (`figures/fig6_3_subgroup_recall.png`)
+
+"Recall at the top-20% cut" is the share of that group's positives that the global top-20% threshold flags (overall 56%).
+
+**By province**
+
+| Group | People | Positives | Prevalence | Recall at top-20% cut | PR-AUC |
+|---|---|---|---|---|---|
+| East | 3,935 | 25 | 0.64% | 28% | 0.019 |
+| Kigali | 3,036 | 63 | 2.08% | 76% | 0.241 |
+| North | 3,317 | 30 | 0.90% | 67% | 0.029 |
+| South | 4,388 | 47 | 1.07% | 53% | 0.032 |
+| West | 3,996 | 14 | 0.35% | 7% | 0.012 |
+
+**By residence**
+
+| Group | People | Positives | Prevalence | Recall at top-20% cut | PR-AUC |
+|---|---|---|---|---|---|
+| Rural | 12,818 | 146 | 1.14% | 63% | 0.094 |
+| Urban | 5,854 | 33 | 0.56% | 27% | 0.012 |
+
+**By wealth quintile**
+
+| Group | People | Positives | Prevalence | Recall at top-20% cut | PR-AUC |
+|---|---|---|---|---|---|
+| 1 poorest | 3,606 | 70 | 1.94% | 69% | 0.107 |
+| 2 | 3,700 | 37 | 1.00% | 43% | 0.032 |
+| 3 | 3,642 | 27 | 0.74% | 70% | 0.090 |
+| 4 | 3,687 | 26 | 0.71% | 54% | 0.228 |
+| 5 richest | 4,037 | 19 | 0.47% | 21% | 0.012 |
+
+**By age group**
+
+| Group | People | Positives | Prevalence | Recall at top-20% cut | PR-AUC |
+|---|---|---|---|---|---|
+| 0-4 | 2,412 | 24 | 1.00% | 71% | 0.219 |
+| 15-29 | 4,821 | 52 | 1.08% | 37% | 0.036 |
+| 30-49 | 4,337 | 29 | 0.67% | 62% | 0.132 |
+| 5-14 | 4,760 | 58 | 1.22% | 66% | 0.080 |
+| 50+ | 2,342 | 16 | 0.68% | 56% | 0.049 |
+
+**Failure regimes.** The model works best in Kigali (recall 76%) and for the poorest households, and fails in the West (recall 7%, 14 positives),
+the East, urban residents and the richest quintile. Province dummies carry the two largest coefficients (East negative, Kigali positive) and altitude is also strong, so part of the
+signal is geographic. Treat the ranking as a coarse screening aid and do not read it as an individual-level risk estimate.
+Subgroup cells with few positives (West 14, richest 19) have very wide uncertainty.
+
+### 3g. Stress tests and ablations (`figures/fig6_4_stress_tests.png`)
+
+Perturbations are applied only to the held-out fold after training on clean data (seeds 100-102; "clean" uses seeds 100-104).
+
+| Scenario | Perturbation | PR-AUC (mean ± sd) |
+|---|---|---|
+| clean | No perturbation | 0.080 ± 0.032 |
+| miss10 | 10% of held-out feature values set to missing | 0.024 ± 0.001 |
+| miss30 | 30% of held-out feature values set to missing | 0.020 ± 0.002 |
+| miss50 | 50% of held-out feature values set to missing | 0.017 ± 0.003 |
+| noise05 | Gaussian noise (0.5 sd) on continuous features, held-out fold | 0.026 ± 0.001 |
+| noise10 | Gaussian noise (1.0 sd) on continuous features, held-out fold | 0.022 ± 0.003 |
+| no_context | Cluster-mean context features removed at inference | 0.022 ± 0.003 |
+| no_nets | Net ownership and use features removed at inference | 0.026 ± 0.004 |
+
+The model is brittle: PR-AUC falls from 0.080 to about 0.024 (still above the 0.0096 baseline) with only 10% randomly missing values, and to about 0.026 with half-sd noise on altitude, age and wealth.
+Likely reason (a hypothesis, not tested separately): in training, missingness is informative (the bed-net questions are missing exactly for households with no net,
+Cramér's V = 1.00 with `hml12`) and altitude is a strong cluster-level cue, so random missingness and noisy altitude look like a different kind of household.
+`no_context` and `no_nets` are inference-time ablations and are confounded by the same missing-value indicators; retrained ablations are in table 3a (B vs C: removing cluster means lowers PR-AUC from 0.080 to 0.070 on seeds 100-104).
+The deployed API still scores incomplete records but returns `missing_features`, `missing_share` and a `quality_warning` when more than 10% of required values are missing, and the Risk Assessment page shows it.
+
+### 3h. Missingness and leakage controls
+
+* **Missingness.** Little's MCAR test rejects MCAR (chi-square 5997.2, df 29, p < 0.001). The net variables are structurally missing (no net in the household), treated as a "no net" level plus an indicator
+  (Cramér's V = 1.00 with `hml12`). With these data MAR and MNAR cannot be told apart for the remaining gaps; the stress tests above measure the sensitivity instead.
+* **Automated checks** (`tests/test_leakage.py`, 7 tests, synthetic data, no DHS files needed): folds share no cluster; the reported hold-out split has zero cluster overlap; `transform` never changes fitted state
+  and does not depend on the other rows in the batch; fitted statistics are data dependent, so fitting on test rows would change training features; cluster means use no labels; a label-permutation test gives chance-level
+  ranking on held-out clusters; and no excluded target-leaking column (`hml32`-`hml38`, `hv005`) is a feature.
+* Every learned statistic (winsorizing bounds, imputation values, category frequencies, scaling, collinearity drops) is a pipeline step fitted on training rows only (`src/pipeline_builder.py`).
+
 ## 4. Supervisor feedback and what was done
 
 | Comment | Action | Outcome |
@@ -168,12 +287,27 @@ reports/  figures/  docs/  outputs, figures, report (docs/report) and original p
 
 ## 11. Reproduce
 
+All random seeds are fixed (split seed 42; CV seeds 100-104, 200-204, 300-304; bootstrap seed 0). Python 3.10-3.13.
+
+**Without DHS data (works from a fresh clone):** the web app, API and tests use only committed artefacts and synthetic data.
+
+```
+pip install -r requirements-app.txt pytest httpx statsmodels
+python -m pytest -q                       # 19 tests: web app, API schema checks, leakage and split-integrity checks
+```
+
+**With DHS data (restricted; register at dhsprogram.com and place the files in `data/raw/mis2023/` and `data/raw/mis2017/`):**
+
 ```
 pip install -r requirements.txt
-# place DHS files in data/raw/mis2023/ and data/raw/mis2017/
 python -m src.audit
 python -m src.holdout              # split, figures, hold-out models
 python -m src.repeated             # headline repeated CV (long; supports config subsets)
+python -m src.multi_seed           # headline across three seed sets (resumable)
+python -m src.robustness run       # out-of-fold scores for calibration, subgroup and stress tests (resumable, repeat until done)
+python -m src.robustness analyze   # reports/robustness.json and figures/fig6_*.png
+python -m src.train_final          # model artefacts for the app
+python scripts/build_research_data.py
 jupyter nbconvert --to notebook --execute --inplace notebooks/pipeline_execution.ipynb
 ```
 
@@ -184,6 +318,9 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/pipeline_execution
 * DHS GPS is displaced (urban up to 2 km, rural up to 5 km), so cluster climate carries location error.
 * Main-model climate values are single-year (2020) rasters; ERA5 temperature and precipitation are still missing.
 * Calibration and thresholds describe this survey, not other years or countries. Weights are used in evaluation only.
+
+* The model is brittle to random missing values and noisy altitude (section 3g) and relies partly on province and altitude (section 3f); it is a coarse screening ranking, not an individual risk estimate.
+* The headline PR-AUC depends on the random partition: the 15-repeat mean is 0.061 ± 0.023 (section 3c).
 
 ## 13. Data and license
 
@@ -199,6 +336,16 @@ python -m src.train_final                 # creates models/ and app/cluster_scor
 python -m pytest -q                       # tests use synthetic data only
 uvicorn app.main:app --port 8080          # run locally, then open http://localhost:8080
 ```
+
+### Latency, cost and safety
+
+* **Schema checks:** `/api/score` takes JSON records and validates the payload (at least one record, at most 5,000, otherwise HTTP 422), reports `ignored_fields` and `missing_features` instead of failing silently, adds a `quality_warning` when more than 10% of required values are missing, and rejects oversized CSV uploads (413). Tests: `tests/test_app.py`.
+* **Latency:** `python scripts/benchmark_endpoint.py --url <base-url> --label local|aws [--cold]` writes `reports/latency_benchmark_<label>.json`.
+  Local, one process (`reports/latency_benchmark_local.json`): `/health` p50 0.8 ms; `/api/score` for one record p50 36 ms, p95 39 ms; for 100 records p50 39 ms.
+  On AWS the first request after idle includes a cold start (pandas and scikit-learn load, a few seconds); warm requests add network time.
+* **Cost estimate** (Lambda 1024 MB x86 plus API Gateway HTTP API, list prices, at the measured 36 ms mean): about USD 0.002 per 1,000 requests, USD 1.8 per million; the free tier covers light research use. Throttling is 10 requests per second (burst 20).
+* **Secrets:** none are stored in the repo or the image; AWS access uses the caller's own CLI credentials (`aws ecr get-login-password` is piped to `docker login`), `.env` is git-ignored, and the container reads no API keys.
+* **Live endpoint:** the Lambda URL changes on every deploy; read the current one from the `malaria-risk` CloudFormation stack outputs (eu-west-1). Last deployed: https://rq2p4xvv8e.execute-api.eu-west-1.amazonaws.com (29 Nov 2026).
 
 ### Frontend (`frontend/`)
 

@@ -3,7 +3,7 @@ import { downloadCsv, fmt, scoreCsv, useModel, type ScoreResp } from "../api";
 import { Chart, axisStyle } from "../components/Chart";
 import { Empty, Notice, Panel } from "../components/ui";
 
-const MAX_MB = 3;
+const MAX_MB = 5;
 
 function parseHead(text: string, n = 5) {
   const lines = text.split(/\r?\n/).filter(Boolean);
@@ -90,6 +90,7 @@ export default function Assess() {
           actions={<>
             <button className="small" onClick={() => downloadCsv("cluster_scores_uploaded.csv", [["rank", "cluster", "records", "mean_relative_score"], ...res.clusters.map((c) => [c.rank, c.cluster, c.n, c.mean_risk])])}>Download aggregate CSV</button>
             <button className="small" onClick={reset}>Upload another file</button></>}>
+          {res.quality_warning && <Notice tone="warn" title="Incomplete input">{res.quality_warning}</Notice>}
           {res.ignored_fields.length > 0 && <p className="muted">Ignored columns: {res.ignored_fields.join(", ")}</p>}
           <Chart height={Math.max(220, Math.min(res.clusters.length, 25) * 18 + 60)} label="Mean relative score by uploaded cluster" option={{
             grid: { left: 70, right: 20, top: 8, bottom: 44 }, tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
