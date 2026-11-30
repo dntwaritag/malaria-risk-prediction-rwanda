@@ -51,11 +51,11 @@ export default function Assess() {
   if (model.error) return <Empty title="Model not loaded">{model.error}. Scoring needs the model files from python -m src.train_final.</Empty>;
   return (
     <>
-      <Notice tone="warn" title="Relative scores only">Results rank people and clusters against each other. They are <b>not</b> probabilities of infection (a score of 0.8 is not an 80% chance). Uploaded rows are scored in memory and are not stored.</Notice>
+      <Notice tone="warn" title="Relative scores only">Results rank people and clusters against each other. They are <b>not</b> probabilities of infection. Uploaded rows</Notice>
       <div className="grid g2">
         <Panel title="1. Prepare your data" sub={`CSV with a "cluster" column plus DHS-coded household fields. Up to ${MAX_MB} MB.`}
           actions={<a className="btn small" href="/api/template.csv" download="malaria_template.csv">Download template</a>}>
-          <p className="muted">Cluster-context features (cluster means of age, wealth, household size, rooms and nets) are computed from the rows that share a <code>cluster</code> value, so scoring a lone household gives little meaningful context. For that reason individual what-if scenarios are intentionally not offered.</p>
+          <p className="muted">Cluster-context features are averaged over rows sharing a <code>cluster</code> value, so one lone household has no useful context and what-if scenarios are not offered.</p>
           <p className="muted" style={{ margin: "10px 0 6px" }}>Expected columns ({features.length}):</p>
           <div className="chips">{features.map((f) => <span key={f} className="chip">{f}</span>)}</div>
         </Panel>
@@ -74,7 +74,7 @@ export default function Assess() {
       {preview && check && (
         <Panel title="3. Check and score" sub={`${preview.total.toLocaleString()} records detected`}
           actions={<><button className="btn primary" onClick={run} disabled={busy || preview.total === 0}>{busy ? "Scoring…" : "Score file"}</button><button className="small" onClick={reset}>Reset</button></>}>
-          {!check.hasCluster && <Notice tone="warn" title="No cluster column">All rows will be treated as one cluster, so cluster-context features and the cluster ranking will not be meaningful.</Notice>}
+          {!check.hasCluster && <Notice tone="warn" title="No cluster column">All rows count as one cluster, so context features and the ranking are not meaningful.</Notice>}
           <div className="grid g2" style={{ margin: "10px 0" }}>
             <div><strong>Missing features ({check.missing.length})</strong><p className="muted">Missing columns are treated as empty values and imputed by the model.</p><div className="chips">{check.missing.length ? check.missing.map((c) => <span key={c} className="chip warn">{c}</span>) : <span className="muted">None</span>}</div></div>
             <div><strong>Unrecognised columns ({check.unknown.length})</strong><p className="muted">These are ignored.</p><div className="chips">{check.unknown.length ? check.unknown.map((c) => <span key={c} className="chip bad">{c}</span>) : <span className="muted">None</span>}</div></div>
@@ -96,7 +96,7 @@ export default function Assess() {
             grid: { left: 70, right: 20, top: 8, bottom: 44 }, tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
             xAxis: { type: "value", min: 0, max: 1, name: "Mean relative score", nameLocation: "middle", nameGap: 28, ...axisStyle() },
             yAxis: { type: "category", inverse: true, data: res.clusters.slice(0, 25).map((c) => c.cluster) },
-            series: [{ type: "bar", data: res.clusters.slice(0, 25).map((c) => c.mean_risk), itemStyle: { color: "#0d9488" } }],
+            series: [{ type: "bar", data: res.clusters.slice(0, 25).map((c) => c.mean_risk), itemStyle: { color: "#14b8a6" } }],
           }} />
           <div className="tools" style={{ marginTop: 12 }}><input type="search" placeholder="Search cluster" aria-label="Search uploaded clusters" value={q} onChange={(e) => setQ(e.target.value)} /></div>
           <div className="tablewrap"><table><thead><tr><th>Rank</th><th>Cluster</th><th>Records</th><th><button onClick={() => setDesc(!desc)}>Mean relative score {desc ? "▼" : "▲"}</button></th></tr></thead>

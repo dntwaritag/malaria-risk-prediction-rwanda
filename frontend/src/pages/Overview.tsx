@@ -15,20 +15,20 @@ export default function Overview() {
   return (
     <>
       <Notice tone="warn" title="Relative model scores, not probabilities">
-        Scores come from a class-weighted logistic regression and are only meaningful for ranking. A score of 0.8 does <b>not</b> mean an 80% chance of malaria. Data are from one survey round ({r.survey.period}); this is not real-time surveillance.
+        Scores only rank clusters; 0.8 is <b>not</b> an 80% chance. One survey round ({r.survey.period}), not real-time surveillance.
       </Notice>
       <div className="grid g4">
-        <Kpi label="Survey population" value={r.survey.n.toLocaleString()} sub="valid test results" info="People with a valid malaria rapid diagnostic test in DHS MIS 2023. 366 rows without a valid result were excluded." />
-        <Kpi label="Positive tests" value={r.survey.positives} sub={`${r.survey.prevalence_pct}% survey prevalence`} info="Positive RDTs. A small number of positives (179) is the main limit on how precisely the model can be evaluated." tone="warn" />
-        <Kpi label="Survey clusters" value={r.survey.clusters} sub={`${r.survey.clusters_with_positive} with ≥1 positive`} info="Clusters are the survey's sampling units (villages or neighbourhood segments). Positions are not shown: DHS coordinates are restricted." />
-        <Kpi label="Survey prevalence" value={`${r.survey.prevalence_pct}%`} sub="RDT-positive share" info="Share of tested people who were RDT-positive in this survey sample. It describes the sample, not all of Rwanda." />
-        <Kpi label="ROC-AUC" value={fmt(e.roc_auc_mean)} sub="ranking ability" info="Probability that a random positive person is scored above a random negative one (0.5 = chance). It is NOT classification accuracy." />
-        <Kpi label="PR-AUC" value={fmt(e.pr_auc_mean)} sub={`± ${fmt(e.pr_auc_sd)} over 25 runs`} info="Area under the precision-recall curve. With rare positives it is more informative than ROC-AUC, and its chance level equals the prevalence." tone="warn" />
-        <Kpi label="Baseline PR-AUC" value={e.baseline_pr_auc.toFixed(4)} sub={`≈${(e.pr_auc_mean / e.baseline_pr_auc).toFixed(1)}× baseline`} info="A model with no skill scores the prevalence. The ratio is relative improvement over chance, not a measure of absolute usefulness." />
-        <Kpi label="Top-20% lift" value={`${e.lift_top20.toFixed(2)}×`} sub="vs. random selection" info="If you target the top-scored 20% of people, you find this many times more positives than picking 20% at random." />
+        <Kpi label="Survey population" value={r.survey.n.toLocaleString()} sub="valid test results" info="People with a valid rapid test (DHS MIS 2023). 366 rows without one were excluded." />
+        <Kpi label="Positive tests" value={r.survey.positives} sub={`${r.survey.prevalence_pct}% survey prevalence`} info="Positive tests. Only 179, which limits how precisely the model can be evaluated." tone="warn" />
+        <Kpi label="Survey clusters" value={r.survey.clusters} sub={`${r.survey.clusters_with_positive} with ≥1 positive`} info="Survey sampling units (villages or neighbourhoods). Coordinates are restricted, so none are shown." />
+        <Kpi label="Survey prevalence" value={`${r.survey.prevalence_pct}%`} sub="RDT-positive share" info="Positive share in this sample, not all of Rwanda." />
+        <Kpi label="ROC-AUC" value={fmt(e.roc_auc_mean)} sub="ranking ability" info="Chance a random positive is scored above a random negative (0.5 = chance). Not accuracy." />
+        <Kpi label="PR-AUC" value={fmt(e.pr_auc_mean)} sub={`± ${fmt(e.pr_auc_sd)} over 25 runs`} info="Precision-recall area. Better than ROC-AUC for rare positives; chance equals prevalence." tone="warn" />
+        <Kpi label="Baseline PR-AUC" value={e.baseline_pr_auc.toFixed(4)} sub={`≈${(e.pr_auc_mean / e.baseline_pr_auc).toFixed(1)}× baseline`} info="No-skill score equals prevalence. The ratio is gain over chance only." />
+        <Kpi label="Top-20% lift" value={`${e.lift_top20.toFixed(2)}×`} sub="vs. random selection" info="Targeting the top 20% finds this many times more positives than random picking." />
       </div>
       <div className="grid g2">
-        <Panel title="Clusters by risk tier" sub="Tiers are assigned by rank, so the sizes are fixed by design (20% / 30% / 30% / 20%).">
+        <Panel title="Clusters by risk tier" sub="Tiers are by rank: 20% / 30% / 30% / 20%.">
           {clusters.data ? (
             <Chart height={280} label="Number of clusters in each risk tier" option={{
               tooltip: { trigger: "item", formatter: "{b}: {c} clusters" },
@@ -40,7 +40,7 @@ export default function Overview() {
         <Panel title="How to read these results">
           <ol className="muted" style={{ paddingLeft: 18, lineHeight: 1.7 }}>
             <li><b>Rank, don't read the number.</b> Higher means higher relative risk than other clusters in this survey.</li>
-            <li><b>Individual metrics vs. cluster ranking.</b> The KPIs above measure ranking of <i>people</i>. Cluster tiers are averages of those scores; see Model Performance for how well cluster-level ranking is supported.</li>
+            <li><b>Individual metrics vs. cluster ranking.</b> The KPIs above measure ranking of <i>people</i>. Cluster tiers average those scores; cluster-level support is weaker (see Model Performance).</li>
             <li><b>Uncertainty is large.</b> {e.protocol.replace("5 repeats x 5-fold", "5×5-fold")}; events per variable is only {e.events_per_variable}.</li>
             <li><b>One survey round.</b> Generalisation to other years, seasons or districts is untested.</li>
           </ol>

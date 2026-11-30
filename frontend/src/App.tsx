@@ -59,8 +59,8 @@ function usePref<T extends string>(key: string, initial: T): [T, (v: T) => void]
 export function Logo({ size = 32 }: { size?: number }) {
   return (
     <svg className="logo" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-      <rect width="64" height="64" rx="14" fill="#10243A" /><circle cx="32" cy="32" r="14" fill="none" stroke="#22D3EE" strokeWidth="4" />
-      <circle cx="32" cy="32" r="5" fill="#0D9488" /><path d="M32 8v10M32 46v10M8 32h10M46 32h10" stroke="#22D3EE" strokeWidth="3" strokeLinecap="round" />
+      <rect width="64" height="64" rx="14" fill="#23272F" /><circle cx="32" cy="32" r="14" fill="none" stroke="#14B8A6" strokeWidth="4" />
+      <circle cx="32" cy="32" r="5" fill="#38BDF8" /><path d="M32 8v10M32 46v10M8 32h10M46 32h10" stroke="#14B8A6" strokeWidth="3" strokeLinecap="round" />
     </svg>
   );
 }
@@ -148,7 +148,7 @@ export function App() {
         <main id="main" className="content" tabIndex={-1}>
           <Banner id={route.id} label={route.label} hint={route.hint} />
           <Suspense fallback={<Loading what={route.label} />}><View /></Suspense>
-          <p className="muted">Research and decision support only, not a diagnosis. Scores are relative rankings from the 2023 survey, not infection probabilities and not real-time surveillance.</p>
+          <p className="muted">Decision support only, not a diagnosis. Relative rankings from the 2023 survey.</p>
         </main>
       </div>
       {palette && <Palette onClose={() => setPalette(false)} />}

@@ -5,7 +5,7 @@ FROM --platform=linux/amd64 public.ecr.aws/docker/library/python:3.13-slim
 COPY --from=public.ecr.aws/awsguru/aws-lambda-adapter:1.0.0 /lambda-adapter /opt/extensions/lambda-adapter
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    PORT=8080 AWS_LWA_READINESS_CHECK_PATH=/health MAX_UPLOAD_BYTES=3000000
+    PORT=8080 AWS_LWA_READINESS_CHECK_PATH=/health MAX_UPLOAD_BYTES=5000000
 WORKDIR /var/task
 
 COPY requirements-app.txt .

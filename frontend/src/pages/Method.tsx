@@ -2,25 +2,25 @@ import { useState } from "react";
 import { Notice, Panel } from "../components/ui";
 
 const STEPS = [
-  ["Data acquisition and integration", "DHS Rwanda MIS 2023 household and person records are merged to one row per tested person, with DHS covariates and external climate layers (CHIRPS rainfall, ERA5-Land, MODIS vegetation) acquired for the experiments. Individual records and GPS coordinates are never published."],
-  ["DHS survey data auditing", "A data audit reports shapes, missingness, column types and exclusions. 19,038 rows were available; the audit documents which fields are excluded and why."],
-  ["Invalid target-code handling", "The target is the malaria RDT result (hml35). Rows without a valid test result (366 of 19,038) are dropped rather than coded as negative, leaving 18,672 tested people."],
-  ["Structural missingness", "Two malaria-related fields are missing together for about 44% of rows because of survey skip patterns. Missing-indicator columns preserve that signal and the remaining values are imputed inside the pipeline."],
-  ["Skew-aware transformations", "Numeric columns are grouped by skewness measured on training data (threshold 0.5). Skewed columns receive a log1p transform with clipping; others are standardised."],
-  ["Outlier treatment", "Winsorising (IQR-based or z-score-based, depending on the column group) caps extremes using bounds learned from training data only."],
-  ["Feature encoding", "Nominal DHS codes are cast to categories, rare levels are grouped, and categories are one-hot encoded. Ordinal fields keep their order."],
-  ["Mutual-information-aware collinearity screening", "Pairs with |r| of 0.85 or more are screened; the feature with greater mutual information with the target is kept. A variance-inflation check backs this up."],
-  ["Cluster-grouped splitting", "Train and test sets never share a survey cluster (overlap: 0). People in one cluster resemble each other, so mixing them would leak information and inflate scores."],
-  ["Model training and calibration experiments", "L2-regularised, class-weighted logistic regression (C = 0.1) was compared with Random Forest, LightGBM and XGBoost, plus Platt-calibration experiments. Calibration does not change the ranking, and scores stay relative."],
-  ["Repeated grouped cross-validation", "5 repeats of 5-fold StratifiedGroupKFold by cluster (seeds 100 to 104) give 25 evaluations, because a single split with 41 test positives is too noisy to trust."],
-  ["Final deployment architecture", "The trained pipeline, model card and aggregated out-of-fold cluster scores are served by FastAPI in a container on AWS Lambda behind API Gateway. The image contains no raw or processed survey data and no coordinates."],
+  ["Data acquisition and integration", "DHS Rwanda MIS 2023 records merged to one row per tested person, plus DHS covariates and climate layers tested in experiments. No individual records or GPS coordinates are shipped."],
+  ["DHS survey data auditing", "Audit of shapes, missingness, types and exclusions (19,038 rows available)."],
+  ["Invalid target-code handling", "Target: malaria rapid test (hml35). 366 of 19,038 rows without a valid test are dropped, leaving 18,672."],
+  ["Structural missingness", "Two fields are missing together for about 44% of rows (survey skips). Indicator columns keep that signal; the rest is imputed in the pipeline."],
+  ["Skew-aware transformations", "Skewed numeric columns (threshold 0.5, on training data) get log1p with clipping; others are standardised."],
+  ["Outlier treatment", "Winsorising caps extremes using bounds learned on training data only."],
+  ["Feature encoding", "Nominal codes become categories (rare levels grouped, one-hot); ordinal fields keep order."],
+  ["Mutual-information-aware collinearity screening", "Pairs with |r| >= 0.85 are screened, keeping the one with more mutual information; a VIF check backs this up."],
+  ["Cluster-grouped splitting", "Train and test never share a cluster (overlap 0); mixing them would leak and inflate scores."],
+  ["Model training and calibration experiments", "Class-weighted L2 logistic regression (C = 0.1) vs Random Forest, LightGBM, XGBoost, with Platt calibration tests. Scores stay relative."],
+  ["Repeated grouped cross-validation", "5 x 5-fold StratifiedGroupKFold by cluster (seeds 100 to 104) gives 25 evaluations; one split with 41 test positives is too noisy."],
+  ["Final deployment architecture", "FastAPI in a container on AWS Lambda behind API Gateway serves the pipeline, model card and aggregated cluster scores. No survey data or coordinates in the image."],
 ];
 
 export default function Method() {
   const [open, setOpen] = useState<number | null>(0);
   return (
     <>
-      <Notice title="Why leakage prevention matters">Every statistic the pipeline learns (imputation values, outlier bounds, scaling, collinearity drops) is fitted on training folds only, and folds are split by survey cluster. Without both, validation scores would be optimistic and the model would look better than it is.</Notice>
+      <Notice title="Why leakage prevention matters">Every learned statistic is fitted on training folds only, and folds split by cluster. Otherwise scores would be optimistic.</Notice>
       <Panel title="The pipeline, step by step" sub="Select a step. All details describe what this project actually does.">
         <div className="grid g2" style={{ alignItems: "start" }}>
           <div>

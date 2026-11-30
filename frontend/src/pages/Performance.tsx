@@ -9,7 +9,7 @@ const CFG: Record<string, string> = {
   G_compact_cluster_means: "G · compact + cluster means", H_compact_no_context: "H · compact, no context",
 };
 const MODELS = ["logistic", "lightgbm", "xgboost"];
-const MODEL_COLOR: Record<string, string> = { logistic: "#0d9488", lightgbm: "#f59e0b", xgboost: "#6366f1" };
+const MODEL_COLOR: Record<string, string> = { logistic: "#14b8a6", lightgbm: "#a78bfa", xgboost: "#38bdf8" };
 const MODEL_NAME: Record<string, string> = { logistic: "Logistic regression", lightgbm: "LightGBM", xgboost: "XGBoost" };
 
 export default function Performance() {
@@ -28,7 +28,7 @@ export default function Performance() {
 
   return (
     <>
-      <Notice tone="warn" title="How to read this page">Metrics rank <b>people</b>; they are not accuracy. With only {r.survey.positives} positives, every estimate is uncertain. Repeated cluster-grouped cross-validation and the single hold-out are shown separately and should not be mixed.</Notice>
+      <Notice tone="warn" title="How to read this page">Metrics rank <b>people</b>, not accuracy. Only {r.survey.positives} positives, so every estimate is uncertain. CV and the hold-out are shown separately.</Notice>
       <Tabs value={view} onChange={setView} items={[{ id: "cv", label: "Repeated cross-validation (primary)" }, { id: "holdout", label: "Single hold-out and transfer" }]} />
       {view === "cv" ? (
         <>
@@ -42,7 +42,7 @@ export default function Performance() {
               series: [
                 ...MODELS.map((m) => ({ name: MODEL_NAME[m], type: "bar", itemStyle: { color: MODEL_COLOR[m] },
                   data: cfgs.map((c) => cv.configs[c][m] ? +cv.configs[c][m][metric].mean.toFixed(4) : null) })),
-                ...(metric === "pr_auc" ? [{ name: "No-skill baseline", type: "line", data: cfgs.map(() => cv.baseline_pr_auc), symbol: "none", lineStyle: { type: "dashed", color: "#dc2626" }, itemStyle: { color: "#dc2626" } }] : []),
+                ...(metric === "pr_auc" ? [{ name: "No-skill baseline", type: "line", data: cfgs.map(() => cv.baseline_pr_auc), symbol: "none", lineStyle: { type: "dashed", color: "#8b94a3" }, itemStyle: { color: "#8b94a3" } }] : []),
               ],
             }} />
             <p className="muted">Feature sets: {cfgs.map((c) => CFG[c] ?? c).join(" · ")}.</p>
@@ -53,15 +53,15 @@ export default function Performance() {
                 grid: { left: 52, right: 16, top: 16, bottom: 30 }, tooltip: { trigger: "axis" },
                 xAxis: { type: "category", data: dep.runs_pr_auc.map((_, i) => `${i + 1}`), name: "Run", nameLocation: "middle", nameGap: 22, ...axisStyle() },
                 yAxis: { type: "value", name: "PR-AUC", min: 0, ...axisStyle() },
-                series: [{ type: "scatter", data: dep.runs_pr_auc, itemStyle: { color: "#0d9488" }, symbolSize: 9,
-                  markLine: { symbol: "none", data: [{ yAxis: dep.pr_auc.mean, name: "mean", lineStyle: { color: "#22d3ee" } }, { yAxis: cv.baseline_pr_auc, name: "baseline", lineStyle: { color: "#dc2626", type: "dashed" } }], label: { formatter: "{b}" } } }],
+                series: [{ type: "scatter", data: dep.runs_pr_auc, itemStyle: { color: "#14b8a6" }, symbolSize: 9,
+                  markLine: { symbol: "none", data: [{ yAxis: dep.pr_auc.mean, name: "mean", lineStyle: { color: "#38bdf8" } }, { yAxis: cv.baseline_pr_auc, name: "baseline", lineStyle: { color: "#8b94a3", type: "dashed" } }], label: { formatter: "{b}" } } }],
               }} />
               <p className="muted">Mean {fmt(dep.pr_auc.mean)} ± {fmt(dep.pr_auc.sd)} (sd); ROC-AUC {fmt(dep.roc_auc.mean)} ± {fmt(dep.roc_auc.sd)}; top-20% recall {fmt(dep.top20_recall.mean)}; events per variable {dep.epv?.toFixed(2)}.</p>
             </Panel>
             <Panel title="Events per variable (EPV)" sub="Positives available per model input. Rule of thumb is 10 or more.">
               <div className="tablewrap"><table><thead><tr><th>Feature set</th>{MODELS.map((m) => <th key={m}>{MODEL_NAME[m]}</th>)}</tr></thead>
                 <tbody>{cfgs.map((c) => <tr key={c}><td>{CFG[c] ?? c}</td>{MODELS.map((m) => <td key={m}>{cv.configs[c][m]?.epv?.toFixed(2) ?? "–"}</td>)}</tr>)}</tbody></table></div>
-              <p className="muted" style={{ marginTop: 8 }}>EPV is far below 10 everywhere, a plausible reason a strongly regularised linear model outperforms flexible learners here. Treat all results as exploratory.</p>
+              <p className="muted" style={{ marginTop: 8 }}>EPV is far below 10 everywhere, so a strongly regularised linear model beats flexible ones. Treat results as exploratory.</p>
             </Panel>
           </div>
         </>
@@ -86,26 +86,26 @@ export default function Performance() {
       <Panel title="Cluster-level evidence" sub="Can the model rank whole clusters by their observed burden? Models fitted to cluster-level outcomes.">
         <div className="tablewrap"><table><thead><tr><th>Model</th><th>AUC (mean ± sd)</th><th>Avg. precision</th><th>Baseline</th><th>Spearman vs prevalence</th></tr></thead>
           <tbody>{Object.entries(cl).map(([m, v]) => <tr key={m}><td>{m.replace("_", " ")}</td><td>{fmt(v.auc_mean, 2)} ± {fmt(v.auc_sd, 2)}</td><td>{fmt(v.ap_mean, 2)}</td><td>{fmt(v.baseline_ap, 2)}</td><td>{fmt(v.spearman_with_prevalence, 2)}</td></tr>)}</tbody></table></div>
-        <p className="muted" style={{ marginTop: 8 }}>Cluster-level AUCs are close to 0.5 (chance), so cluster tiers should be treated as a rough screening aid. The person-level ranking metrics above are stronger than the cluster-level ones.</p>
+        <p className="muted" style={{ marginTop: 8 }}>Cluster-level AUCs are near chance: use tiers as a rough screen. Person-level metrics above are stronger.</p>
       </Panel>
       <div className="grid g2">
-        <Panel title="Model associations (logistic coefficients)" sub="Largest coefficients on the model's preprocessed scale. Association, not causation; DHS codes are in the methodology.">
+        <Panel title="Model associations (logistic coefficients)" sub="Largest coefficients (preprocessed scale). Association, not causation.">
           <Chart height={420} label="Largest logistic regression coefficients" option={{
             grid: { left: 130, right: 20, top: 8, bottom: 28 }, tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
             xAxis: { type: "value", ...axisStyle() }, yAxis: { type: "category", data: coefs.map((c) => c.feature) },
-            series: [{ type: "bar", data: coefs.map((c) => ({ value: c.coef, itemStyle: { color: c.coef >= 0 ? "#dc2626" : "#0d9488" } })) }],
+            series: [{ type: "bar", data: coefs.map((c) => ({ value: c.coef, itemStyle: { color: c.coef >= 0 ? "#ef4444" : "#14b8a6" } })) }],
           }} />
-          <p className="muted">Red raises the relative score, teal lowers it. Magnitudes are shrunk by L2 regularisation and are not odds ratios.</p>
+          <p className="muted">Red raises the score, teal lowers it. Shrunk by L2; not odds ratios.</p>
         </Panel>
-        <Panel title="Mutual information with the target" sub="Top 10 of the 15 strongest features in the diagnostic screen. Values are tiny: no single feature is strongly informative.">
+        <Panel title="Mutual information with the target" sub="Top 10 of 15 strongest features. All tiny: no single feature dominates.">
           <Chart height={420} label="Mutual information of top features with the malaria test result" option={{
             grid: { left: 190, right: 20, top: 8, bottom: 28 }, tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
             xAxis: { type: "value", name: "Mutual information", nameLocation: "middle", nameGap: 22, ...axisStyle() }, yAxis: { type: "category", data: mi.map((m) => m.feature) },
-            series: [{ type: "bar", data: mi.map((m) => m.mi), itemStyle: { color: "#22d3ee" } }],
+            series: [{ type: "bar", data: mi.map((m) => m.mi), itemStyle: { color: "#14b8a6" } }],
           }} />
         </Panel>
       </div>
-      <Panel title="Out-of-fold diagnostics" sub="Computed from out-of-fold scores (5 repeats of 5-fold cluster-grouped CV, config C). No curve is drawn from training data.">
+      <Panel title="Out-of-fold diagnostics" sub="Out-of-fold scores, 5 repeats of 5-fold cluster-grouped CV (config C).">
         <div className="grid g2">
           {[["fig6_1_reliability_diagram.png","Reliability diagram: cross-fitted Platt scaling, ECE 0.0008, Brier skill only 0.008."],["fig6_2_cumulative_gain.png","Cumulative gain: the top 20% of people hold 56% of positives (lift 2.8)."],["fig6_3_subgroup_recall.png","Recall by province and wealth quintile: weakest in the West (7%) and the richest quintile (21%)."],["fig6_4_stress_tests.png","Stress tests: 10% missing values cut PR-AUC from 0.080 to about 0.024."]].map(([f, c]) => (
             <figure key={f} style={{ margin: 0 }}>
@@ -114,7 +114,7 @@ export default function Performance() {
             </figure>
           ))}
         </div>
-        <Notice tone="info" title="What is not shown">A full ROC curve and SHAP values are not computed. The coefficient chart above is the explanation for this linear model. Headline PR-AUC averages 0.061 over 15 repeats (0.080 was the best seed set).</Notice>
+        <Notice tone="info" title="What is not shown">No full ROC curve or SHAP. Coefficients above explain this linear model. Headline PR-AUC is 0.061 over 15 repeats (0.080 was the best seed set).</Notice>
       </Panel>
     </>
   );

@@ -44,7 +44,7 @@ export default function Clusters() {
 
   return (
     <>
-      <Notice title="Anonymised clusters, relative scores">{data.note} Cluster identifiers are survey sampling units. No coordinates are available, so no map is shown, and no district-level predictions exist.</Notice>
+      <Notice title="Anonymised clusters, relative scores">{data.note} No coordinates, so no map and no district predictions.</Notice>
       <div className="tools">
         <label>Tier <select value={tier} onChange={(e) => setTier(e.target.value as Tier | "All")}><option>All</option>{TIERS.map((t) => <option key={t}>{t}</option>)}</select></label>
         <label>Show top <select value={topN} onChange={(e) => setTopN(Number(e.target.value))}>{[10, 20, 30, 50, 100].map((n) => <option key={n}>{n}</option>)}</select></label>
@@ -53,7 +53,7 @@ export default function Clusters() {
       </div>
       <div className="grid g2">
         <div ref={chartBox} style={{ background: "var(--panel)" }}>
-          <Panel title="Ranked clusters" sub="Click a bar to open its detail. The score axis is fixed at 0 to 1 so filtering never rescales it."
+          <Panel title="Ranked clusters" sub="Click a bar for details. Axis fixed at 0 to 1."
             actions={<button className="small" onClick={() => fs(chartBox.current)}>Full screen</button>}>
             {top.length === 0 ? <Empty title="No clusters match" /> : (
               <Chart height={Math.max(300, top.length * 14 + 60)} label="Bar chart of top-ranked clusters by relative risk score"
@@ -73,7 +73,7 @@ export default function Clusters() {
             <Chart height={200} label="Histogram of cluster relative risk scores" option={{
               grid: { left: 44, right: 12, top: 12, bottom: 30 },
               xAxis: { type: "category", data: hist.map((_, i) => `${(i / 10).toFixed(1)}–${((i + 1) / 10).toFixed(1)}`), ...axisStyle() }, yAxis: { type: "value", name: "Clusters", ...axisStyle() },
-              series: [{ type: "bar", data: hist, itemStyle: { color: "#0d9488" } }], tooltip: { trigger: "axis" },
+              series: [{ type: "bar", data: hist, itemStyle: { color: "#14b8a6" } }], tooltip: { trigger: "axis" },
             }} />
           </Panel>
           <Panel title={sel ? `Cluster ${sel.cluster}` : "Cluster detail"} actions={sel && <button className="small" onClick={() => setSel(null)}>Clear</button>}>
@@ -81,12 +81,12 @@ export default function Clusters() {
               <div className="detail"><dl>
                 <dt>Rank</dt><dd>{sel.rank} of {all.length}</dd><dt>Tier</dt><dd><TierBadge tier={sel.tier} /></dd>
                 <dt>Relative score</dt><dd>{fmt(sel.risk_score, 4)}</dd><dt>Percentile</dt><dd>top {Math.ceil((sel.rank / all.length) * 100)}%</dd>
-              </dl><p className="muted">Out-of-fold average of person-level relative scores. It is a ranking aid, not the cluster's infection rate.</p></div>
+              </dl><p className="muted">Out-of-fold average relative score. A ranking aid, not an infection rate.</p></div>
             ) : <p className="muted">Select a bar or a table row to see its details.</p>}
           </Panel>
         </div>
       </div>
-      <Panel title="Cluster ranking table" sub="Sortable, searchable and synchronised with the chart."
+      <Panel title="Cluster ranking table" sub="Sortable and searchable."
         actions={<button className="small" onClick={() => downloadCsv("cluster_scores.csv", [["cluster", "rank", "tier", "relative_score"], ...sorted.map((c) => [c.cluster, c.rank, c.tier, c.risk_score])])}>Export CSV</button>}>
         <div className="tablewrap"><table>
           <thead><tr>{th("rank", "Rank")}{th("cluster", "Cluster")}{th("tier", "Tier")}{th("risk_score", "Relative score")}</tr></thead>

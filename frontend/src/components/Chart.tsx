@@ -7,7 +7,7 @@ import type { EChartsCoreOption } from "echarts/core";
 
 echarts.use([BarChart, LineChart, ScatterChart, GridComponent, TooltipComponent, LegendComponent, MarkLineComponent, DataZoomComponent, CanvasRenderer]);
 
-export const TIER_COLOR: Record<string, string> = { Highest: "#DC2626", High: "#F59E0B", Medium: "#0D9488", Lower: "#64748B" };
+export const TIER_COLOR: Record<string, string> = { Highest: "#EF4444", High: "#F97316", Medium: "#F59E0B", Lower: "#10B981" };
 
 function cssVar(name: string) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
 
@@ -42,10 +42,17 @@ export function Chart({ option, height = 320, label, onPointClick }: Props) {
     if (!c) return;
     const text = cssVar("--muted"), line = cssVar("--line"), fg = cssVar("--fg");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // axis colours are re-resolved here so a theme switch restyles charts whose option object was built earlier
+    const themed = (ax: unknown) => (Array.isArray(ax) ? ax : ax ? [ax] : []).map((x: Record<string, unknown>) => ({
+      ...x, axisLine: { lineStyle: { color: line } }, axisLabel: { ...(x.axisLabel as object), color: text }, splitLine: { ...(x.splitLine as object), lineStyle: { color: line } },
+    }));
+    const o = option as Record<string, unknown>;
+    const axes = { ...(o.xAxis ? { xAxis: themed(o.xAxis).length === 1 && !Array.isArray(o.xAxis) ? themed(o.xAxis)[0] : themed(o.xAxis) } : {}),
+                   ...(o.yAxis ? { yAxis: themed(o.yAxis).length === 1 && !Array.isArray(o.yAxis) ? themed(o.yAxis)[0] : themed(o.yAxis) } : {}) };
     c.setOption({
       animation: !reduce, textStyle: { color: text, fontFamily: "inherit" },
       tooltip: { backgroundColor: cssVar("--panel"), borderColor: line, textStyle: { color: fg }, confine: true },
-      ...option,
+      ...option, ...axes,
     } as EChartsCoreOption, true);
     c.off("click");
     if (onPointClick) c.on("click", (p) => onPointClick({ name: String(p.name), dataIndex: p.dataIndex, seriesName: p.seriesName }));
@@ -58,5 +65,5 @@ export function Chart({ option, height = 320, label, onPointClick }: Props) {
 export const axisStyle = () => ({
   axisLine: { lineStyle: { color: cssVar("--line") } },
   axisLabel: { color: cssVar("--muted") },
-  splitLine: { lineStyle: { color: cssVar("--line"), opacity: 0.6 } },
+  splitLine: { lineStyle: { color: cssVar("--line"), opacity: 1 } },
 });

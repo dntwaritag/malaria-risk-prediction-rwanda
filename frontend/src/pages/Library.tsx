@@ -16,7 +16,7 @@ const DOCS = [
 export default function Library() {
   return (
     <>
-      <Notice title="Public-release check">Links point to files in the public repository. Confirm that your DHS data-use terms allow publishing cluster-level scores before sharing the deployed site widely.</Notice>
+      <Notice title="Public-release check">Links go to the public repository. Check your DHS data-use terms before sharing cluster scores widely.</Notice>
       <div className="grid g3">
         {DOCS.map((d) => (
           <a key={d.t} className="panel" href={d.href} target="_blank" rel="noreferrer" style={{ textDecoration: "none", color: "inherit" }}>
@@ -27,11 +27,11 @@ export default function Library() {
       <Panel title="Beyond the model" sub="Context on how malaria is being tackled in Rwanda.">
         <div className="split">
           <figure className="photo"><img src={`${import.meta.env.BASE_URL}photos/drone-full.jpg`} alt="Infographic with a spraying drone: Rwanda is employing drones against malaria mosquitoes." loading="lazy" /><figcaption>Illustrative infographic (source credit shown on the image). Not produced by this project.</figcaption></figure>
-          <p className="muted">Vector control in Rwanda combines treated nets, indoor spraying, community case management and, in some places, larviciding from the air. This platform only ranks survey clusters by household-level risk signals; it does not model or evaluate any of these interventions.</p>
+          <p className="muted">Rwanda combines nets, indoor spraying, community case management and some larviciding. This platform only ranks survey clusters; it does not evaluate those interventions.</p>
         </div>
       </Panel>
       <Panel title="Key data source">
-        <p className="muted">Rwanda Demographic and Health Survey, Malaria Indicator Survey 2023 (National Institute of Statistics of Rwanda, Ministry of Health and ICF, via the DHS Program). Citation details are in the project report's bibliography.</p>
+        <p className="muted">Rwanda DHS Malaria Indicator Survey 2023 (NISR, Ministry of Health, ICF). Full citation in the report bibliography.</p>
       </Panel>
     </>
   );
