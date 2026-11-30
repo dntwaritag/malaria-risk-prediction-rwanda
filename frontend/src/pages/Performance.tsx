@@ -105,7 +105,17 @@ export default function Performance() {
           }} />
         </Panel>
       </div>
-      <Empty title="ROC and precision-recall curves, calibration plots and SHAP are not shown">The repository stores summary metrics rather than per-person predictions, so these curves cannot be drawn without fabricating them. They will appear once out-of-fold predictions are exported.</Empty>
+      <Panel title="Out-of-fold diagnostics" sub="Computed from out-of-fold scores (5 repeats of 5-fold cluster-grouped CV, config C). No curve is drawn from training data.">
+        <div className="grid g2">
+          {[["fig6_1_reliability_diagram.png","Reliability diagram: cross-fitted Platt scaling, ECE 0.0008, Brier skill only 0.008."],["fig6_2_cumulative_gain.png","Cumulative gain: the top 20% of people hold 56% of positives (lift 2.8)."],["fig6_3_subgroup_recall.png","Recall by province and wealth quintile: weakest in the West (7%) and the richest quintile (21%)."],["fig6_4_stress_tests.png","Stress tests: 10% missing values cut PR-AUC from 0.080 to about 0.024."]].map(([f, c]) => (
+            <figure key={f} style={{ margin: 0 }}>
+              <img src={`/static/figures/${f}`} alt={c} loading="lazy" style={{ width: "100%", height: "auto", background: "#fff", borderRadius: 8 }} />
+              <figcaption className="muted" style={{ marginTop: 6 }}>{c}</figcaption>
+            </figure>
+          ))}
+        </div>
+        <Notice tone="info" title="What is not shown">A full ROC curve and SHAP values are not computed. The coefficient chart above is the explanation for this linear model. Headline PR-AUC averages 0.061 over 15 repeats (0.080 was the best seed set).</Notice>
+      </Panel>
     </>
   );
 }

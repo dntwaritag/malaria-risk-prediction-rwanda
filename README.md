@@ -345,7 +345,7 @@ uvicorn app.main:app --port 8080          # run locally, then open http://localh
   On AWS the first request after idle includes a cold start (pandas and scikit-learn load, a few seconds); warm requests add network time.
 * **Cost estimate** (Lambda 1024 MB x86 plus API Gateway HTTP API, list prices, at the measured 36 ms mean): about USD 0.002 per 1,000 requests, USD 1.8 per million; the free tier covers light research use. Throttling is 10 requests per second (burst 20).
 * **Secrets:** none are stored in the repo or the image; AWS access uses the caller's own CLI credentials (`aws ecr get-login-password` is piped to `docker login`), `.env` is git-ignored, and the container reads no API keys.
-* **Live endpoint:** the Lambda URL changes on every deploy; read the current one from the `malaria-risk` CloudFormation stack outputs (eu-west-1). Last deployed: https://rq2p4xvv8e.execute-api.eu-west-1.amazonaws.com (29 Nov 2026).
+* **Live endpoint:** the Lambda URL changes on every deploy; read the current one from the `malaria-risk` CloudFormation stack outputs (eu-west-1). Last deployed 30 Nov 2026: https://0gpr8amjg6.execute-api.eu-west-1.amazonaws.com (health check returns status ok).
 
 ### Frontend (`frontend/`)
 
