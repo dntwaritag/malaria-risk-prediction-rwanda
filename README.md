@@ -345,8 +345,9 @@ uvicorn app.main:app --port 8080          # run locally, then open http://localh
   Local, one process (`reports/latency_benchmark_local.json`): `/health` p50 0.8 ms; `/api/score` for one record p50 36 ms, p95 39 ms; for 100 records p50 39 ms.
   On AWS the first request after idle includes a cold start (pandas and scikit-learn load, a few seconds); warm requests add network time.
 * **Cost estimate** (Lambda 1024 MB x86 plus API Gateway HTTP API, list prices, at the measured 36 ms mean): about USD 0.002 per 1,000 requests, USD 1.8 per million; the free tier covers light research use. Throttling is 10 requests per second (burst 20).
+* **Admin access:** `/api/research`, `/api/admin/*` and the evaluation figures need the header `X-Admin-Token` equal to the `ADMIN_TOKEN` environment variable (compared in constant time); with no token set they return 404, a wrong token returns 401. They are hidden from `/docs`. The token is set at deploy time (`read -rs ADMIN_TOKEN; export ADMIN_TOKEN`, then `deploy/deploy.sh`), is never in the repo, and is kept in the browser tab only (`sessionStorage`). Figures reach the page as blob URLs, so the Content Security Policy allows `img-src 'self' data: blob:`. Tests: `tests/test_app.py` (token, figures, summary).
 * **Secrets:** none are stored in the repo or the image; AWS access uses the caller's own CLI credentials (`aws ecr get-login-password` is piped to `docker login`), `.env` is git-ignored, and the container reads no API keys.
-* **Live endpoint:** the Lambda URL changes on every deploy; read the current one from the `malaria-risk` CloudFormation stack outputs (eu-west-1). Last deployed 3 Dec 2026: https://s2onrnlwu2.execute-api.eu-west-1.amazonaws.com (health check returns status ok).
+* **Live endpoint:** the Lambda URL changes on every deploy; read the current one from the `malaria-risk` CloudFormation stack outputs (eu-west-1). Last deployed 3 Dec 2026: https://bvj11gkl44.execute-api.eu-west-1.amazonaws.com (health check returns status ok).
 
 ### Frontend (`frontend/`)
 

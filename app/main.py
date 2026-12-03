@@ -73,7 +73,7 @@ class SecurityHeaders(BaseHTTPMiddleware):
         resp.headers["X-Frame-Options"] = "DENY"
         resp.headers["Referrer-Policy"] = "no-referrer"
         if request.url.path not in ("/docs", "/redoc", "/openapi.json"):  # Swagger UI loads assets from a CDN
-            resp.headers["Content-Security-Policy"] = "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'"
+            resp.headers["Content-Security-Policy"] = "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'"
         return resp
 
 

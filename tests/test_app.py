@@ -14,6 +14,7 @@ def test_health(client):
 def test_home_page_and_security_headers(client):
     r = client.get("/"); assert r.status_code == 200 and "Rwanda" in r.text
     assert r.headers["x-content-type-options"] == "nosniff" and "default-src 'self'" in r.headers["content-security-policy"]
+    assert "img-src 'self' data: blob:" in r.headers["content-security-policy"]  # admin figures load as blob URLs
 
 
 def test_model_card_and_clusters(client):
