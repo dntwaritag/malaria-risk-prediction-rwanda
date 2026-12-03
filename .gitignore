@@ -57,3 +57,4 @@ malaria-deploy.zip
 frontend/node_modules/
 frontend/dist/
 qa_screenshots/
+docs/presentation/QA_cheat_sheet.md

@@ -6,7 +6,7 @@ const DOCS = [
   { t: "Research proposal", d: "Project motivation, objectives and plan.", href: blob("docs/proposal/Proposal_original.pdf"), tag: "PDF" },
   { t: "Technical report (Phase 2)", d: "Preprocessing, modelling and evaluation write-up.", href: blob("docs/report/Assignment3_Phase2.pdf"), tag: "PDF" },
   { t: "Preprocessing strategy report", d: "Data audit and preprocessing decisions.", href: blob("docs/strategy/Preprocessing_Strategy_Report.pdf"), tag: "PDF" },
-  { t: "Progress presentation", d: "Animated slide deck summarising results to date.", href: blob("docs/presentation/Malaria_Risk_Progress_Animated.pdf"), tag: "PDF" },
+  { t: "Final presentation", d: "Ten-slide deck for the evaluation talk.", href: blob("docs/presentation/Malaria_Risk_Final_Presentation.pdf"), tag: "PDF" },
   { t: "Model card", d: "Model, inputs, evaluation and limitations (live from the API).", href: "/api/model", tag: "JSON" },
   { t: "Evaluation reports", d: "Machine-readable evaluation outputs.", href: `${REPO}/tree/main/reports`, tag: "JSON" },
   { t: "Source code", d: "Pipeline, API, tests and deployment templates.", href: REPO, tag: "GitHub" },
