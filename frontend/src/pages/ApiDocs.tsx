@@ -4,7 +4,7 @@ const EP = [
   ["GET", "/health", "Service status and whether the model is loaded."],
   ["GET", "/api/model", "Model card: inputs, evaluation summary and limitations."],
   ["GET", "/api/clusters?tier=Highest", "Anonymised cluster ranks, relative scores and tiers. No coordinates."],
-  ["GET", "/api/research", "Aggregate evaluation results used by this site (read-only)."],
+  ["GET", "/api/summary", "Survey size and headline evaluation numbers shown on the Overview."],
   ["GET", "/api/template.csv", "Header row of the expected upload columns."],
   ["POST", "/api/score", "Score JSON records (up to 5,000). Optional 'cluster' key groups records."],
   ["POST", "/api/score/csv", "Score an uploaded CSV file (multipart field 'file')."],

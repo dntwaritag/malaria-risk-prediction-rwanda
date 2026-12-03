@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { fmt, useResearch } from "../api";
+import { AdminImg } from "../components/AdminImg";
 import { Chart, axisStyle } from "../components/Chart";
 import { Empty, Loading, Notice, Panel, Tabs } from "../components/ui";
 
@@ -109,7 +110,7 @@ export default function Performance() {
         <div className="grid g2">
           {[["fig6_1_reliability_diagram.png","Reliability diagram: cross-fitted Platt scaling, ECE 0.0008, Brier skill only 0.008."],["fig6_2_cumulative_gain.png","Cumulative gain: the top 20% of people hold 56% of positives (lift 2.8)."],["fig6_3_subgroup_recall.png","Recall by province and wealth quintile: weakest in the West (7%) and the richest quintile (21%)."],["fig6_4_stress_tests.png","Stress tests: 10% missing values cut PR-AUC from 0.080 to about 0.024."]].map(([f, c]) => (
             <figure key={f} style={{ margin: 0 }}>
-              <img src={`/static/figures/${f}`} alt={c} loading="lazy" style={{ width: "100%", height: "auto", background: "#fff", borderRadius: 8 }} />
+              <AdminImg name={f} alt={c} loading="lazy" style={{ width: "100%", height: "auto", background: "#fff", borderRadius: 8 }} />
               <figcaption className="muted" style={{ marginTop: 6 }}>{c}</figcaption>
             </figure>
           ))}

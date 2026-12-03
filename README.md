@@ -328,7 +328,8 @@ DHS microdata cannot be redistributed. Code is provided for research and public-
 
 ## 14. Web app, API and AWS deployment
 
-`app/` is a FastAPI service with the **MalariaLens AI** web app and a JSON API (`/api/model`, `/api/clusters`, `/api/research`, `/api/score`, `/api/score/csv`, `/api/template.csv`, `/health`, `/docs`).
+`app/` is a FastAPI service with the **MalariaLens AI** web app and a JSON API (`/api/model`, `/api/clusters`, `/api/summary`, `/api/score`, `/api/score/csv`, `/api/template.csv`, `/health`, `/docs`).
+Research detail (`/api/research`, evaluation figures) is not public: it sits behind an admin token (`ADMIN_TOKEN`, off when unset), see `deploy/README.md`.
 It ships only the trained logistic model, its model card and out-of-fold cluster scores: no DHS person-level data, no coordinates.
 
 ```bash
@@ -345,13 +346,13 @@ uvicorn app.main:app --port 8080          # run locally, then open http://localh
   On AWS the first request after idle includes a cold start (pandas and scikit-learn load, a few seconds); warm requests add network time.
 * **Cost estimate** (Lambda 1024 MB x86 plus API Gateway HTTP API, list prices, at the measured 36 ms mean): about USD 0.002 per 1,000 requests, USD 1.8 per million; the free tier covers light research use. Throttling is 10 requests per second (burst 20).
 * **Secrets:** none are stored in the repo or the image; AWS access uses the caller's own CLI credentials (`aws ecr get-login-password` is piped to `docker login`), `.env` is git-ignored, and the container reads no API keys.
-* **Live endpoint:** the Lambda URL changes on every deploy; read the current one from the `malaria-risk` CloudFormation stack outputs (eu-west-1). Last deployed 1 Dec 2026: https://03m0d5lxf5.execute-api.eu-west-1.amazonaws.com (health check returns status ok).
+* **Live endpoint:** the Lambda URL changes on every deploy; read the current one from the `malaria-risk` CloudFormation stack outputs (eu-west-1). Last deployed 3 Dec 2026: https://s2onrnlwu2.execute-api.eu-west-1.amazonaws.com (health check returns status ok).
 
 ### Frontend (`frontend/`)
 
 React + TypeScript + Vite, charts with Apache ECharts (canvas), no CDN and no inline scripts or styles, so the strict Content Security Policy is unchanged.
-Pages: landing, Overview, Risk Intelligence (cluster explorer), Risk Assessment (CSV upload), Model Performance, Data Insights, Methodology, Research Library, API docs; light and dark themes, reduced-motion switch, Ctrl+K page search.
-Every number comes from `app/research.json`, which `scripts/build_research_data.py` assembles from `reports/*.json` and the model card (it computes nothing new).
+Public pages: landing, Overview, Risk Intelligence (cluster explorer), Risk Assessment (Quick entry and CSV upload), API docs. Admin area (`#/app/admin`, token required): Model Performance, Data Insights, Methodology, Research Library; figures are served from `app/admin_figures/` only with the token; light and dark themes, reduced-motion switch, Ctrl+K page search.
+Every number comes from `app/research.json` (its `summary` block is public via `/api/summary`), which `scripts/build_research_data.py` assembles from `reports/*.json` and the model card (it computes nothing new).
 The compiled app is committed in `app/static/`, so the container needs no Node.
 
 ```bash

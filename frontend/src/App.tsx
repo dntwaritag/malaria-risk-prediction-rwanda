@@ -6,31 +6,23 @@ const Landing = lazy(() => import("./pages/Landing"));
 const Overview = lazy(() => import("./pages/Overview"));
 const Clusters = lazy(() => import("./pages/Clusters"));
 const Assess = lazy(() => import("./pages/Assess"));
-const Performance = lazy(() => import("./pages/Performance"));
-const Insights = lazy(() => import("./pages/Insights"));
-const Method = lazy(() => import("./pages/Method"));
-const Library = lazy(() => import("./pages/Library"));
+const Admin = lazy(() => import("./pages/Admin"));
 const ApiDocs = lazy(() => import("./pages/ApiDocs"));
 
 export const ROUTES = [
   { id: "overview", label: "Overview", icon: "◧", view: Overview, hint: "KPIs and how to read the results" },
   { id: "clusters", label: "Risk Intelligence", icon: "◉", view: Clusters, hint: "Cluster ranking explorer, tiers, search, export" },
   { id: "assess", label: "Risk Assessment", icon: "⇪", view: Assess, hint: "Enter a few people or upload a CSV" },
-  { id: "performance", label: "Model Performance", icon: "∿", view: Performance, hint: "Repeated CV, baselines, uncertainty, coefficients" },
-  { id: "insights", label: "Data Insights", icon: "▦", view: Insights, hint: "Figures, PCA, mutual information, missingness" },
-  { id: "method", label: "Methodology", icon: "⌘", view: Method, hint: "The 12-step pipeline and leakage prevention" },
-  { id: "library", label: "Research Library", icon: "▤", view: Library, hint: "Proposal, reports, presentation, model card" },
   { id: "api", label: "API Documentation", icon: "‹›", view: ApiDocs, hint: "Endpoints and examples" },
 ] as const;
+
+// Not listed in the menu or search; reached at #/app/admin and protected by the admin token on the server.
+const ADMIN = { id: "admin", label: "Admin", icon: "⚿", view: Admin, hint: "Research results for the project team" } as const;
 
 const BANNER: Record<string, { img: string; alt: string }> = {
   overview: { img: "distribution", alt: "Health worker handing bed nets to a family" },
   clusters: { img: "child", alt: "Child on a hillside road in rural Rwanda" },
   assess: { img: "mother-baby", alt: "Mother and baby sleeping under a net" },
-  performance: { img: "lab", alt: "Entomology laboratory building" },
-  insights: { img: "net-night", alt: "Woman hanging a bed net" },
-  method: { img: "clinic", alt: "Health worker consulting a patient at a clinic desk" },
-  library: { img: "drone", alt: "Spraying drone over vegetation" },
 };
 
 function Banner({ id, label, hint }: { id: string; label: string; hint: string }) {
@@ -98,7 +90,7 @@ export function App() {
   }, []);
 
   const m = hash.match(/^#\/app\/(\w+)/);
-  const route = ROUTES.find((r) => r.id === m?.[1]);
+  const route = [...ROUTES, ADMIN].find((r) => r.id === m?.[1]);
   const closeMenu = useCallback(() => setOpen(false), []);
   useEffect(() => { closeMenu(); window.scrollTo(0, 0); document.title = `${route ? route.label + " · " : ""}MalariaLens AI`; }, [hash, route, closeMenu]);
 

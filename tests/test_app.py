@@ -51,13 +51,40 @@ def test_docs_not_blocked_by_csp(client):
     r = client.get("/docs"); assert r.status_code == 200 and "content-security-policy" not in r.headers
 
 
-def test_research_endpoint(client):
+def test_research_is_admin_only(client, monkeypatch):
     from app import main
-    main.state.research = {}
-    assert client.get("/api/research").status_code == 503  # honest empty state, never invented numbers
     main.state.research = {"survey": {"n": 1}}
-    r = client.get("/api/research"); assert r.status_code == 200 and r.json()["survey"]["n"] == 1
+    monkeypatch.delenv("ADMIN_TOKEN", raising=False)
+    assert client.get("/api/research").status_code == 404  # off when no token is configured
+    assert client.get("/api/admin/check").status_code == 404
+    monkeypatch.setenv("ADMIN_TOKEN", "s3cret")
+    assert client.get("/api/research").status_code == 401
+    assert client.get("/api/research", headers={"X-Admin-Token": "wrong"}).status_code == 401
+    ok = client.get("/api/research", headers={"X-Admin-Token": "s3cret"})
+    assert ok.status_code == 200 and ok.json()["survey"]["n"] == 1
+    assert client.get("/api/admin/check", headers={"X-Admin-Token": "s3cret"}).json() == {"ok": True}
     main.state.research = {}
+    assert client.get("/api/research", headers={"X-Admin-Token": "s3cret"}).status_code == 503
+
+
+def test_admin_figures_need_token_and_reject_bad_names(client, monkeypatch):
+    monkeypatch.setenv("ADMIN_TOKEN", "s3cret")
+    h = {"X-Admin-Token": "s3cret"}
+    assert client.get("/api/admin/figures/fig6_3_subgroup_recall.png").status_code == 401
+    r = client.get("/api/admin/figures/fig6_3_subgroup_recall.png", headers=h)
+    assert r.status_code == 200 and r.headers["content-type"] == "image/png"
+    assert client.get("/api/admin/figures/..%2Fmain.py", headers=h).status_code == 404
+    assert client.get("/api/admin/figures/missing.png", headers=h).status_code == 404
+    assert client.get("/static/figures/fig6_3_subgroup_recall.png").status_code == 404  # no longer public
+
+
+def test_public_summary_has_no_research_detail(client):
+    from app import main
+    main.state.research = {"summary": {"survey": {"n": 5}, "evaluation": {"pr_auc_mean": 0.06}}, "coefficients": [1]}
+    j = client.get("/api/summary").json()
+    assert j["survey"]["n"] == 5 and "coefficients" not in j
+    main.state.research = {}
+    assert client.get("/api/summary").status_code == 503
 
 
 def test_built_frontend_assets_are_served(client):

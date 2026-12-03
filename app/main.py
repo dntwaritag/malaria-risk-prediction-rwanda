@@ -6,16 +6,18 @@ out-of-fold cluster risk scores.
 """
 from __future__ import annotations
 
+import hmac
 import io
 import json
 import os
+import re
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 import joblib
 import numpy as np
 import pandas as pd
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, Header, HTTPException, UploadFile
 from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -152,12 +154,43 @@ def clusters(tier: str | None = None):
     return {"note": state.clusters.get("note"), "generated": state.clusters.get("generated"), "clusters": rows}
 
 
-@app.get("/api/research")
+def admin_required(x_admin_token: str | None = Header(default=None)) -> None:
+    """Research and admin endpoints need the ADMIN_TOKEN secret. With no token configured they are off (404)."""
+    expected = os.environ.get("ADMIN_TOKEN", "")
+    if not expected:
+        raise HTTPException(404, "Not found")
+    if not x_admin_token or not hmac.compare_digest(x_admin_token.encode(), expected.encode()):
+        raise HTTPException(401, "Admin token required")
+
+
+@app.get("/api/summary")
+def summary():
+    """Public headline numbers: survey size and the honest pooled evaluation. No detailed research results."""
+    s = state.research.get("summary") if state.research else None
+    if not s:
+        raise HTTPException(503, "Summary not loaded (run python scripts/build_research_data.py)")
+    return s
+
+
+@app.get("/api/research", include_in_schema=False, dependencies=[Depends(admin_required)])
 def research():
-    """Aggregate evaluation results shown by the web app (no person-level data, no coordinates)."""
+    """Aggregate evaluation results for the admin area (no person-level data, no coordinates)."""
     if not state.research:
         raise HTTPException(503, "Research results not loaded (run python scripts/build_research_data.py)")
     return state.research
+
+
+@app.get("/api/admin/check", include_in_schema=False, dependencies=[Depends(admin_required)])
+def admin_check():
+    return {"ok": True}
+
+
+@app.get("/api/admin/figures/{name}", include_in_schema=False, dependencies=[Depends(admin_required)])
+def admin_figure(name: str):
+    path = BASE / "admin_figures" / name
+    if not re.fullmatch(r"[\w.-]+\.png", name) or not path.is_file():
+        raise HTTPException(404, "Figure not found")
+    return FileResponse(path, media_type="image/png", headers={"Cache-Control": "private, max-age=3600"})
 
 
 @app.get("/api/template.csv", response_class=PlainTextResponse)

@@ -27,6 +27,11 @@ Parameters:
   BurstLimit:
     Type: Number
     Default: 20
+  AdminToken:
+    Type: String
+    NoEcho: true
+    Default: ""
+    Description: Secret for the admin area (research pages). Empty switches the admin area off.
 
 Conditions:
   MakeService: !Equals [!Ref CreateService, "true"]
@@ -77,6 +82,9 @@ Resources:
       MemorySize: !Ref MemorySize
       Timeout: 30
       Role: !GetAtt ExecutionRole.Arn
+      Environment:
+        Variables:
+          ADMIN_TOKEN: !Ref AdminToken
       Tags:
         - { Key: project, Value: malaria-risk-rwanda }
 

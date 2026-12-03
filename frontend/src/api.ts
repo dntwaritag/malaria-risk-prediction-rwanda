@@ -34,6 +34,10 @@ export interface Research {
   coefficients: { feature: string; coef: number }[];
   limitations: string[];
 }
+export interface Summary {
+  survey: { period: string; n: number; positives: number; prevalence_pct: number; clusters: number; clusters_with_positive: number };
+  evaluation: { pr_auc_mean: number; pr_auc_sd: number; baseline_pr_auc: number; times_baseline: number; n_repeats: number; roc_auc_mean: number; lift_top20: number };
+}
 export interface ScoreResp {
   n: number; scores_are_relative: boolean;
   results: { index: number; cluster: string; risk_score: number; percentile?: number | null }[];
@@ -41,8 +45,21 @@ export interface ScoreResp {
   ignored_fields: string[]; missing_features: string[]; missing_share?: number; quality_warning?: string | null;
 }
 
+let adminToken = "";
+try { adminToken = sessionStorage.getItem("ml-admin") ?? ""; } catch { /* storage unavailable */ }
+export const getAdminToken = () => adminToken;
+export function setAdminToken(t: string) {
+  adminToken = t;
+  try { t ? sessionStorage.setItem("ml-admin", t) : sessionStorage.removeItem("ml-admin"); } catch { /* storage unavailable */ }
+}
+const adminHeaders = (): HeadersInit => (adminToken ? { "X-Admin-Token": adminToken } : {});
+
+export async function adminFetch(url: string): Promise<Response> {
+  return fetch(url, { headers: adminHeaders() });
+}
+
 async function getJson<T>(url: string): Promise<T> {
-  const r = await fetch(url);
+  const r = await fetch(url, { headers: url.startsWith("/api/research") || url.startsWith("/api/admin") ? adminHeaders() : {} });
   if (!r.ok) {
     let detail = r.statusText;
     try { detail = (await r.json()).detail ?? detail; } catch { /* keep status text */ }
@@ -93,3 +110,4 @@ export function downloadCsv(name: string, rows: (string | number)[][]) {
 export const fmt = (n: number, d = 3) => n.toFixed(d);
 export const pct = (n: number, d = 1) => `${(n * 100).toFixed(d)}%`;
 export const REPO = "https://github.com/dntwaritag/malaria-risk-prediction-rwanda";
+export const useSummary = () => useApi<Summary>("/api/summary");

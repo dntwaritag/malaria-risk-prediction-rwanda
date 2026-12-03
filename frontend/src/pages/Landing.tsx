@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { REPO, TIERS, useClusters, useResearch, type Cluster } from "../api";
+import { TIERS, useClusters, useSummary, type Cluster } from "../api";
 import { Logo } from "../App";
 import { TIER_COLOR } from "../components/Chart";
 import { Empty, Notice } from "../components/ui";
@@ -70,10 +70,9 @@ function Section({ id, title, lead, children }: { id: string; title: string; lea
 
 export default function Landing({ controls }: { controls: ReactNode; health?: unknown }) {
   const clusters = useClusters();
-  const research = useResearch();
+  const research = useSummary();
   const [stage, setStage] = useState(0);
   const r = research.data;
-  const go = (id: string) => () => { location.hash = `#/app/${id}`; };
   return (
     <>
       <header className="nav-top">
@@ -81,7 +80,6 @@ export default function Landing({ controls }: { controls: ReactNode; health?: un
         <nav aria-label="Sections">
           <a className="hide-sm" href="#impact" onClick={(e) => { e.preventDefault(); document.getElementById("impact")?.scrollIntoView(); }}>Impact</a>
           <a className="hide-sm" href="#how" onClick={(e) => { e.preventDefault(); document.getElementById("how")?.scrollIntoView(); }}>How it works</a>
-          <a className="hide-sm" href="#credibility" onClick={(e) => { e.preventDefault(); document.getElementById("credibility")?.scrollIntoView(); }}>Research</a>
           {controls}
         </nav>
       </header>
@@ -94,7 +92,7 @@ export default function Landing({ controls }: { controls: ReactNode; health?: un
               <p className="lead">Household survey data and machine learning to rank where malaria prevention is needed first in Rwanda.</p>
               <div className="cta">
                 <a className="btn primary" href="#/app/clusters">Explore Risk Intelligence →</a>
-                <a className="btn ghost" href="#/app/library">Discover Our Research</a>
+                <a className="btn ghost" href="#/app/assess">Try a risk assessment</a>
               </div>
               <p className="muted">Based on the 2023 survey. Decision support, not diagnosis.</p>
             </div>
@@ -116,12 +114,12 @@ export default function Landing({ controls }: { controls: ReactNode; health?: un
                 </div></div>
               <div className="counter-group"><h4>Model evaluation (how well it ranks, repeated grouped CV)</h4>
                 <div className="grid g4">
-                  <div className="kpi"><div className="kpi-label">ROC-AUC</div><div className="kpi-value"><Counter to={r.headline.roc_auc_mean} decimals={3} /></div><div className="kpi-sub">ranking ability, not accuracy</div></div>
-                  <div className="kpi"><div className="kpi-label">Mean PR-AUC</div><div className="kpi-value"><Counter to={r.headline.pr_auc_mean} decimals={3} /></div><div className="kpi-sub">± {r.headline.pr_auc_sd.toFixed(3)} across repeats</div></div>
-                  <div className="kpi"><div className="kpi-label">Versus chance</div><div className="kpi-value">≈<Counter to={r.headline.pr_auc_mean / r.headline.baseline_pr_auc} decimals={0} />×</div><div className="kpi-sub">PR-AUC relative to baseline {r.headline.baseline_pr_auc.toFixed(4)}</div></div>
-                  <div className="kpi"><div className="kpi-label">Top-20% lift</div><div className="kpi-value"><Counter to={r.headline.lift_top20} decimals={1} />×</div><div className="kpi-sub">positives found in the top-scored fifth</div></div>
+                  <div className="kpi"><div className="kpi-label">ROC-AUC</div><div className="kpi-value"><Counter to={r.evaluation.roc_auc_mean} decimals={3} /></div><div className="kpi-sub">ranking ability, not accuracy</div></div>
+                  <div className="kpi"><div className="kpi-label">Mean PR-AUC</div><div className="kpi-value"><Counter to={r.evaluation.pr_auc_mean} decimals={3} /></div><div className="kpi-sub">± {r.evaluation.pr_auc_sd.toFixed(3)} across repeats</div></div>
+                  <div className="kpi"><div className="kpi-label">Versus chance</div><div className="kpi-value">≈<Counter to={r.evaluation.times_baseline} decimals={0} />×</div><div className="kpi-sub">PR-AUC relative to baseline {r.evaluation.baseline_pr_auc.toFixed(4)}</div></div>
+                  <div className="kpi"><div className="kpi-label">Top-20% lift</div><div className="kpi-value"><Counter to={r.evaluation.lift_top20} decimals={1} />×</div><div className="kpi-sub">positives found in the top-scored fifth</div></div>
                 </div></div>
-              <Notice tone="warn" title="Read with care">Only {r.survey.positives} positive tests means wide uncertainty, and the headline is the best of several tested configurations (the others reach about 0.02 to 0.07 PR-AUC). Potential impact is a hypothesis for planners to test, not a result.</Notice>
+              <Notice tone="warn" title="Read with care">Only {r.survey.positives} positive tests means wide uncertainty, and results vary between repeated runs. Potential impact is a hypothesis for planners to test, not a result.</Notice>
             </>
           )}
         </Section>
@@ -132,8 +130,7 @@ export default function Landing({ controls }: { controls: ReactNode; health?: un
               <button key={s.t} aria-expanded={stage === i} onClick={() => setStage(i)}><span className="n">0{i + 1}</span><strong>{s.t}</strong><span className="muted">{s.d}</span></button>
             ))}
           </div>
-          <div className="panel flow-detail" aria-live="polite"><h3>{STAGES[stage].t}</h3><p className="muted" style={{ fontSize: ".98rem" }}>{STAGES[stage].more}</p>
-            <button className="btn ghost" style={{ marginTop: 8 }} onClick={go("method")}>See the full methodology →</button></div>
+          <div className="panel flow-detail" aria-live="polite"><h3>{STAGES[stage].t}</h3><p className="muted" style={{ fontSize: ".98rem" }}>{STAGES[stage].more}</p></div>
         </Section>
 
         <Section id="human" title="Why it matters" lead="Prevention resources are limited. Ranking where risk concentrates helps decide where to start.">
@@ -153,7 +150,7 @@ export default function Landing({ controls }: { controls: ReactNode; health?: un
             </div>
             <div className="stack">
               <Photo n="mother-baby" ratio="728 / 420" alt="A mother and her baby sleeping together under a white mosquito net." cap="Sleeping under a treated net is one of the most effective protections." />
-              <p className="muted">Nets are one of the household signals the model reads. See Insights.</p>
+              <p className="muted">Nets are one of the household signals the model reads.</p>
               <div className="cta"><a className="btn ghost" href="#/app/clusters">Open the cluster ranking →</a></div>
             </div>
           </div>
@@ -166,16 +163,6 @@ export default function Landing({ controls }: { controls: ReactNode; health?: un
             <Photo n="lab" ratio="4 / 3" alt="Entomology laboratory building." cap="Entomology and surveillance" />
           </div>
           <p className="muted photo-note">Photos are illustrative, from public sources. They show no survey participants and imply no endorsement.</p>
-        </Section>
-
-        <Section id="credibility" title="Research credibility" lead="Academic project by Denys Ntwaritaganzwa (MS Engineering AI, CMU Africa).">
-          <div className="grid g3">
-            <div className="panel"><h3>Data source</h3><p className="muted">Data: Rwanda DHS MIS 2023 (ICF). Records and GPS coordinates are restricted and not shipped.</p></div>
-            <div className="panel"><h3>Method</h3><p className="muted">Leakage-free pipeline, cluster-grouped splits, repeated CV. Reproducible from the open repository.</p></div>
-            <div className="panel"><h3>Sustainable Development Goal 3</h3><p className="muted">Supports SDG 3.3 (ending the malaria epidemic) as decision support only.</p></div>
-          </div>
-          <Notice title="No endorsement implied">Independent academic project, not endorsed by CMU, WHO, RBC, the DHS Program or any institution.</Notice>
-          <div className="cta"><a className="btn primary" href="#/app/overview">Open the dashboard</a><a className="btn ghost" href={REPO} target="_blank" rel="noreferrer">GitHub repository ↗</a></div>
         </Section>
       </main>
       <footer className="foot">MalariaLens AI is a proposed name for this prototype. Data: DHS Rwanda MIS 2023. Relative scores, not probabilities. Not diagnostic.</footer>

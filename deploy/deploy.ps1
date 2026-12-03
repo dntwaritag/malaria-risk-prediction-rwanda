@@ -16,7 +16,7 @@ $registry = "$acct.dkr.ecr.$Region.amazonaws.com"
 
 Write-Host "Stage 1: ECR repository"
 aws cloudformation deploy --region $Region --stack-name $Stack --template-file deploy/cloudformation.yaml `
-  --capabilities CAPABILITY_IAM --parameter-overrides ServiceName=$Service CreateService=false --no-fail-on-empty-changeset
+  --capabilities CAPABILITY_IAM --parameter-overrides ServiceName=$Service CreateService=false AdminToken=$env:ADMIN_TOKEN --no-fail-on-empty-changeset
 
 Write-Host "Build and push image $Service`:$tag"
 aws ecr get-login-password --region $Region | docker login --username AWS --password-stdin $registry
@@ -25,7 +25,7 @@ docker push "${registry}/${Service}:${tag}"
 
 Write-Host "Stage 2: Lambda function + API Gateway"
 aws cloudformation deploy --region $Region --stack-name $Stack --template-file deploy/cloudformation.yaml `
-  --capabilities CAPABILITY_IAM --parameter-overrides ServiceName=$Service CreateService=true ImageTag=$tag --no-fail-on-empty-changeset
+  --capabilities CAPABILITY_IAM --parameter-overrides ServiceName=$Service CreateService=true ImageTag=$tag AdminToken=$env:ADMIN_TOKEN --no-fail-on-empty-changeset
 
 $url = aws cloudformation describe-stacks --region $Region --stack-name $Stack --query "Stacks[0].Outputs[?OutputKey=='ServiceUrl'].OutputValue" --output text
 Write-Host "Service URL: $url"

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useResearch } from "../api";
+import { AdminImg, useAdminFigure } from "../components/AdminImg";
 import { Chart, axisStyle } from "../components/Chart";
 import { Empty, Panel } from "../components/ui";
 
@@ -42,21 +43,26 @@ export default function Insights() {
         <div className="grid g3">
           {FIGS.map((g) => (
             <figure className="fig" key={g.f}>
-              <img src={`/static/figures/${g.f}`} alt={g.t} loading="lazy" width="640" height="420" tabIndex={0} onClick={() => setOpen(g)} onKeyDown={(e) => { if (e.key === "Enter") setOpen(g); }} />
+              <AdminImg name={g.f} alt={g.t} loading="lazy" width="640" height="420" tabIndex={0} onClick={() => setOpen(g)} onKeyDown={(e) => { if (e.key === "Enter") setOpen(g); }} />
               <figcaption><b>{g.t}.</b> {g.c}</figcaption>
             </figure>
           ))}
         </div>
       </Panel>
-      {open && (
-        <div className="lightbox" role="dialog" aria-modal="true" aria-label={open.t} onClick={() => setOpen(null)} onKeyDown={(e) => { if (e.key === "Escape") setOpen(null); }}>
-          <div className="bar" onClick={(e) => e.stopPropagation()}>
-            <a className="btn small" href={`/static/figures/${open.f}`} download>Download</a>
-            <button className="small" autoFocus onClick={() => setOpen(null)}>Close ✕</button>
-          </div>
-          <img src={`/static/figures/${open.f}`} alt={open.t} onClick={(e) => e.stopPropagation()} />
-        </div>
-      )}
+      {open && <Lightbox g={open} onClose={() => setOpen(null)} />}
     </>
+  );
+}
+
+function Lightbox({ g, onClose }: { g: (typeof FIGS)[number]; onClose: () => void }) {
+  const src = useAdminFigure(g.f);
+  return (
+    <div className="lightbox" role="dialog" aria-modal="true" aria-label={g.t} onClick={onClose} onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}>
+      <div className="bar" onClick={(e) => e.stopPropagation()}>
+        {src && <a className="btn small" href={src} download={g.f}>Download</a>}
+        <button className="small" autoFocus onClick={onClose}>Close ✕</button>
+      </div>
+      {src && <img src={src} alt={g.t} onClick={(e) => e.stopPropagation()} />}
+    </div>
   );
 }
